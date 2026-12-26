@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { requireVerifiedSenderSession } from "@/lib/auth/route-session";
+import {
+  BLOB_NOT_CONNECTED_MESSAGE,
+  describeBlobAuthorizationFailure,
+} from "@/lib/direct-upload-failure";
 import { logRouteError } from "@/lib/security/logging";
 import {
   applyRateLimit,
@@ -12,6 +16,7 @@ import {
   DirectUploadRequestError,
 } from "@/lib/services/direct-upload";
 import { supportsDirectUploads } from "@/lib/services/storage";
+import { hasBlobCredentials } from "@/lib/services/storage/driver";
 
 // Hands the browser a short-lived signed URL for sending one PDF straight to
 // Vercel Blob. Called by the Blob SDK from the upload page, never by hand.
@@ -43,6 +48,13 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!hasBlobCredentials()) {
+    return NextResponse.json(
+      { error: BLOB_NOT_CONNECTED_MESSAGE },
+      { status: 503 },
+    );
+  }
+
   try {
     return NextResponse.json(
       await authorizeDirectUpload({
@@ -65,7 +77,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "Não foi possível iniciar o envio." },
+      { error: describeBlobAuthorizationFailure(error) },
       { status: 500 },
     );
   }

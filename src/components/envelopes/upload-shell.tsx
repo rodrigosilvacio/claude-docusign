@@ -18,6 +18,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StepIndicator } from "@/components/shared/step-indicator";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { explainDirectUploadFailure } from "@/lib/direct-upload-failure";
 import { cacheDraftPdfBlob, templatePdfCacheKey } from "@/lib/draft-pdf-cache";
 import {
   renderPdfThumbnail,
@@ -330,6 +331,9 @@ function UploadShellLayout({
   );
 }
 
+/** Carries a message that can be shown as it is. */
+class DirectUploadError extends Error {}
+
 // Sends the PDF straight to Vercel Blob with a signed URL from /api/uploads,
 // then tells the app where it is. The Blob SDK is loaded only when used.
 async function createFromDirectUpload(input: {
@@ -341,11 +345,17 @@ async function createFromDirectUpload(input: {
   const { uploadPresigned } = await import("@vercel/blob/client");
   const uploadKey = `${input.uploadPrefix}${crypto.randomUUID()}.pdf`;
 
-  await uploadPresigned(uploadKey, input.file, {
-    access: "private",
-    contentType: "application/pdf",
-    handleUploadUrl: "/api/uploads",
-  });
+  try {
+    await uploadPresigned(uploadKey, input.file, {
+      access: "private",
+      contentType: "application/pdf",
+      handleUploadUrl: "/api/uploads",
+    });
+  } catch (error) {
+    throw new DirectUploadError(
+      await explainDirectUploadFailure(error, uploadKey),
+    );
+  }
 
   return fetch(input.copy.endpoint, {
     body: JSON.stringify({
@@ -649,8 +659,12 @@ export function UploadShell({
       startTransition(() => {
         router.push(redirectPath);
       });
-    } catch {
-      setErrorMessage("Algo deu errado. Tente novamente.");
+    } catch (error) {
+      setErrorMessage(
+        error instanceof DirectUploadError
+          ? error.message
+          : "Algo deu errado. Tente novamente.",
+      );
       setIsCreatingDraft(false);
     }
   }
