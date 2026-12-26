@@ -351,7 +351,7 @@ test("the install's seal is B-LTA with a CA certificate and a time-stamping serv
       pki.seal,
       {
         name: "Harbour & Finch",
-        reason: "Signed",
+        reason: "Assinado",
         timestampUrl: pki.timestampUrl,
       },
       { fetch: localFetch },
@@ -373,7 +373,7 @@ test("with the time-stamping service down, a CA seal still gets its validation d
         pki.seal,
         {
           name: "Harbour & Finch",
-          reason: "Signed",
+          reason: "Assinado",
           timestampUrl: pki.timestampUrl.replace("/tsa", "/missing"),
         },
         { fetch: localFetch },
@@ -401,7 +401,7 @@ test("a self-made seal without a timestamp is left as it is", async () => {
   });
   const sealed = await sealForTheLongTerm(await makePdf(), identity, {
     name: "SignuDoc",
-    reason: "Signed",
+    reason: "Assinado",
   });
 
   assert.equal(await describePadesLevel(sealed), "B-B");

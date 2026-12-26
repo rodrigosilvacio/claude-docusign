@@ -44,7 +44,11 @@ export async function PUT(
       const issue = error.issues[0];
 
       return NextResponse.json(
-        { error: issue?.message ?? "Invalid signer update request." },
+        {
+          error:
+            issue?.message ??
+            "Solicitação de alteração de signatários inválida.",
+        },
         { status: 400 },
       );
     }
@@ -65,7 +69,7 @@ export async function PUT(
     });
 
     return NextResponse.json(
-      { error: "Unable to update this draft signer list." },
+      { error: "Não foi possível atualizar os signatários deste rascunho." },
       { status: 500 },
     );
   }

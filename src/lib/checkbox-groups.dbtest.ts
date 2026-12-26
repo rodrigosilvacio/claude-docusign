@@ -124,14 +124,14 @@ test("a checkbox group is saved with its rule, and sending waits until the rule 
   await save([signature, box(0.3, atLeastThree)]);
   assert.match(
     (await review())?.disabledReason ?? "",
-    /checkbox group for Riley Recipient has only one box/,
+    /grupo de caixas de seleção de Riley Recipient tem só uma caixa/,
   );
 
   // Two boxes cannot meet "at least three".
   await save([signature, box(0.3, atLeastThree), box(0.35, atLeastThree)]);
   assert.match(
     (await review())?.disabledReason ?? "",
-    /asks for more ticked boxes than it has/,
+    /pede mais caixas marcadas do que tem/,
   );
 
   // Three boxes can, and the rule is kept on every one of them.
@@ -319,17 +319,17 @@ test("a signer must tick as many boxes of each group as its rule asks", async ()
   // One box of "at least two" is not enough.
   await assert.rejects(
     submit([atLeast[0]!, lone]),
-    refusedWith(/Tick at least 2 boxes in each checkbox group/),
+    refusedWith(/Marque no mínimo 2 caixas em cada grupo de caixas de seleção/),
   );
   // Two boxes of "at most one" are too many.
   await assert.rejects(
     submit([atLeast[0]!, atLeast[1]!, ...atMost, lone]),
-    refusedWith(/Tick at most 1 box in each checkbox group/),
+    refusedWith(/Marque no máximo 1 caixa em cada grupo de caixas de seleção/),
   );
   // A required checkbox of its own must still be ticked.
   await assert.rejects(
     submit([atLeast[0]!, atLeast[1]!]),
-    refusedWith(/Complete all required fields/),
+    refusedWith(/Preencha todos os campos obrigatórios antes de concluir\./),
   );
 
   // Two of the first group, none of the second: both rules are met.

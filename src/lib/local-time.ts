@@ -7,20 +7,20 @@
 // places.
 
 export type LocalTimeFormat =
-  /** "December 18, 2026" */
+  /** "18 de dezembro de 2026" */
   | "date"
-  /** "December 18, 2026 at 9:00 PM EST" */
+  /** "18 de dezembro de 2026 às 21:00 BRT" */
   | "dateTime"
-  /** "Dec 18, 2026" */
+  /** "18 de dez. de 2026" */
   | "shortDate"
-  /** "Dec 18, 9:00 PM EST" */
+  /** "18 de dez., 21:00 BRT" */
   | "shortDateTime";
 
 const FORMAT_OPTIONS: Record<LocalTimeFormat, Intl.DateTimeFormatOptions> = {
   date: { day: "numeric", month: "long", year: "numeric" },
   dateTime: {
     day: "numeric",
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
     month: "long",
     timeZoneName: "short",
@@ -29,7 +29,7 @@ const FORMAT_OPTIONS: Record<LocalTimeFormat, Intl.DateTimeFormatOptions> = {
   shortDate: { day: "numeric", month: "short", year: "numeric" },
   shortDateTime: {
     day: "numeric",
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
     month: "short",
     timeZoneName: "short",
@@ -48,7 +48,7 @@ function formatterFor(
   let formatter = formatters.get(key);
 
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat("en-US", {
+    formatter = new Intl.DateTimeFormat("pt-BR", {
       ...FORMAT_OPTIONS[format],
       timeZone,
     });

@@ -400,7 +400,9 @@ test("the sender can choose a provider's signature only when the install has one
       (error: unknown) =>
         error instanceof EnvelopeMutationError &&
         error.statusCode === 400 &&
-        /no signing provider/.test(error.message),
+        /Este site não tem provedor de assinatura avançada ou qualificada\./.test(
+          error.message,
+        ),
     );
   } finally {
     setEnv({ EIDEASY_CLIENT_ID: STAND_IN_CLIENT.id });
@@ -602,13 +604,13 @@ test("two signers sign with qualified signatures, each in a revision of their ow
 
   assert.equal(
     detail?.signatureTypeLabel,
-    "Qualified electronic signatures through eID Easy",
+    "Assinatura eletrônica qualificada por eID Easy",
   );
   assert.ok(
     detail?.timeline.some(
       (item) =>
         item.description ===
-        "Signed by Riley Recipient with a qualified electronic signature through eID Easy",
+        "Assinado por Riley Recipient com assinatura eletrônica qualificada por eID Easy",
     ),
     JSON.stringify(detail?.timeline.map((item) => item.description)),
   );

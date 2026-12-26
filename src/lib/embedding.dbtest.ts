@@ -276,7 +276,9 @@ test("an embedded send is refused while no site is allowed, or with signer check
     create(admin),
     (error: unknown) =>
       error instanceof EnvelopeMutationError &&
-      /Embedded signing is off/.test(error.message),
+      /A assinatura incorporada está desativada: nenhum site pode exibir as páginas de assinatura\. Um administrador pode adicionar um em Configurações, Organização, Assinatura incorporada\./.test(
+        error.message,
+      ),
   );
 
   await addEmbedOrigin(admin, ORIGIN, { database });
@@ -284,14 +286,14 @@ test("an embedded send is refused while no site is allowed, or with signer check
     create(admin, { accessCode: "1234" }),
     (error: unknown) =>
       error instanceof EnvelopeMutationError &&
-      /access codes/.test(error.message),
+      /códigos de acesso/.test(error.message),
   );
   await assert.rejects(
     create(admin, { reminderIntervalDays: 5 }),
     (error: unknown) =>
       error instanceof EnvelopeMutationError &&
       error.statusCode === 400 &&
-      /automatic reminders/.test(error.message),
+      /lembretes automáticos/.test(error.message),
   );
 });
 

@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
   if (!supportsDirectUploads()) {
     return NextResponse.json(
-      { error: "Direct uploads are not available on this install." },
+      { error: "O envio direto de arquivos não está disponível neste site." },
       { status: 404 },
     );
   }
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "Unable to start the upload." },
+      { error: "Não foi possível iniciar o envio." },
       { status: 500 },
     );
   }

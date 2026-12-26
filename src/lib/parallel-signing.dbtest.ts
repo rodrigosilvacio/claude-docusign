@@ -644,7 +644,7 @@ test("sending invites everyone in the first step", async () => {
     { database },
   );
 
-  assert.match(sent.notifiedSignerName, /Ann and Bob/);
+  assert.match(sent.notifiedSignerName, /Ann e Bob/);
   assert.deepEqual(await statusesOf(draft.envelopeId), [
     "notified",
     "notified",
@@ -782,7 +782,7 @@ test("advanced or qualified signatures are not sent to signers at the same time"
     (error: unknown) =>
       error instanceof EnvelopeMutationError &&
       error.statusCode === 400 &&
-      /one after another/.test(error.message),
+      /uma após a outra/.test(error.message),
   );
   assert.equal(await envelopeStatusOf(draft.envelopeId), "draft");
 });
@@ -842,7 +842,7 @@ test("qualified signatures are not sent to signers at the same time either", asy
     (error: unknown) =>
       error instanceof EnvelopeMutationError &&
       error.statusCode === 400 &&
-      /one after another/.test(error.message),
+      /uma após a outra/.test(error.message),
   );
   assert.equal(await envelopeStatusOf(draft.envelopeId), "draft");
 });

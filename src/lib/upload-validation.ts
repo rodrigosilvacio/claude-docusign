@@ -7,17 +7,17 @@ import { MAX_PDF_PAGES } from "./types/domain.ts";
 // Matches envelopeTitleSchema in src/lib/schemas/common.ts.
 export const ENVELOPE_TITLE_MAX_LENGTH = 160;
 
-export const ENVELOPE_TITLE_REQUIRED_MESSAGE = "Give the envelope a title.";
-export const ENVELOPE_TITLE_TOO_LONG_MESSAGE = `Envelope title must be ${String(ENVELOPE_TITLE_MAX_LENGTH)} characters or fewer.`;
-export const ENVELOPE_TITLE_LIMIT_REACHED_MESSAGE = `Maximum ${String(ENVELOPE_TITLE_MAX_LENGTH)} characters reached.`;
+export const ENVELOPE_TITLE_REQUIRED_MESSAGE = "Dê um título ao envelope.";
+export const ENVELOPE_TITLE_TOO_LONG_MESSAGE = `O título do envelope deve ter no máximo ${String(ENVELOPE_TITLE_MAX_LENGTH)} caracteres.`;
+export const ENVELOPE_TITLE_LIMIT_REACHED_MESSAGE = `Limite de ${String(ENVELOPE_TITLE_MAX_LENGTH)} caracteres atingido.`;
 
 // A template's name follows the same rule as an envelope's title
 // (templateNameSchema in src/lib/schemas/template.ts).
 export const TEMPLATE_NAME_MAX_LENGTH = ENVELOPE_TITLE_MAX_LENGTH;
-export const TEMPLATE_NAME_REQUIRED_MESSAGE = "Give the template a name.";
-export const TEMPLATE_NAME_TOO_LONG_MESSAGE = `Template name must be ${String(TEMPLATE_NAME_MAX_LENGTH)} characters or fewer.`;
+export const TEMPLATE_NAME_REQUIRED_MESSAGE = "Dê um nome ao modelo.";
+export const TEMPLATE_NAME_TOO_LONG_MESSAGE = `O nome do modelo deve ter no máximo ${String(TEMPLATE_NAME_MAX_LENGTH)} caracteres.`;
 
-const DEFAULT_CREATE_ERROR_MESSAGE = "Something went wrong. Please try again.";
+const DEFAULT_CREATE_ERROR_MESSAGE = "Algo deu errado. Tente novamente.";
 
 const KNOWN_TITLE_SUGGESTIONS: Record<string, string> = {
   "nda-clientbravo-2026.pdf": "NDA - Client Bravo",
@@ -29,14 +29,14 @@ const KNOWN_TITLE_SUGGESTIONS: Record<string, string> = {
 // title or the request transport. Keep these aligned with document-import.ts
 // and /api/envelopes without importing Node-only server modules in the browser.
 const KNOWN_FILE_REJECTION_MESSAGES = new Set<string>([
-  "this pdf is password-protected or encrypted. please upload an unlocked pdf.",
-  "only pdf files are supported. please upload a valid pdf.",
-  "this file exceeds the 20 mb limit.",
-  `this pdf has more than ${String(MAX_PDF_PAGES)} pages. split it into smaller documents.`,
-  "we couldn't read this pdf. please upload a valid file.",
-  "this pdf uses an unsupported format. please export it as a standard pdf.",
-  "a pdf file is required.",
-  "the upload could not be read. choose the pdf again and retry.",
+  "este pdf é protegido por senha ou criptografado. envie um pdf desbloqueado.",
+  "só aceitamos arquivos pdf. envie um pdf válido.",
+  "este arquivo passa do limite de 20 mb.",
+  `este pdf tem mais de ${String(MAX_PDF_PAGES)} páginas. divida-o em documentos menores.`,
+  "não conseguimos ler este pdf. envie um arquivo válido.",
+  "este pdf usa um formato não aceito. exporte-o como um pdf padrão.",
+  "é preciso enviar um arquivo pdf.",
+  "não foi possível ler o envio. escolha o pdf novamente e tente de novo.",
 ]);
 
 export type EnvelopeCreateFailure = {
@@ -118,10 +118,10 @@ function classifyTitleFailureMessage(rawMessage: string): string | null {
     lower.includes(`<= ${String(ENVELOPE_TITLE_MAX_LENGTH)}`) ||
     lower.includes(`<=${String(ENVELOPE_TITLE_MAX_LENGTH)}`) ||
     lower.includes(`at most ${String(ENVELOPE_TITLE_MAX_LENGTH)}`) ||
-    (lower.includes("title") &&
+    (lower.includes("título") &&
       (lower.includes(String(ENVELOPE_TITLE_MAX_LENGTH)) ||
         lower.includes("too long") ||
-        lower.includes("fewer") ||
+        lower.includes("no máximo") ||
         lower.includes("at most")))
   ) {
     return ENVELOPE_TITLE_TOO_LONG_MESSAGE;
@@ -132,15 +132,15 @@ function classifyTitleFailureMessage(rawMessage: string): string | null {
     lower.includes(">= 1") ||
     lower.includes("at least 1 character") ||
     lower.includes("expected string") ||
-    (lower.includes("title") &&
-      (lower.includes("required") ||
-        lower.includes("empty") ||
-        lower.includes("give the envelope")))
+    (lower.includes("título") &&
+      (lower.includes("obrigatório") ||
+        lower.includes("vazio") ||
+        lower.includes("dê um título")))
   ) {
     return ENVELOPE_TITLE_REQUIRED_MESSAGE;
   }
 
-  if (lower.includes("title")) {
+  if (lower.includes("título")) {
     return rawMessage;
   }
 
@@ -155,12 +155,12 @@ function isFileRejectionMessage(rawMessage: string): boolean {
   }
 
   // Matches any server PDF defect message (including future import rules) while
-  // keeping non-file errors like "Invalid envelope request.", "Invalid upload
-  // reference.", "Upload failed. Please try again.", or rate/server errors.
+  // keeping non-file errors like "Solicitação de envelope inválida.", "Referência de
+  // envio inválida.", "O envio falhou. Tente novamente.", or rate/server errors.
   return (
     /\bpdf\b/.test(lower) ||
-    lower.includes("20 mb limit") ||
-    lower.includes("file exceeds")
+    lower.includes("limite de 20 mb") ||
+    lower.includes("arquivo passa")
   );
 }
 
@@ -178,7 +178,7 @@ export function classifyEnvelopeCreateFailure(input: {
   if (input.status === 413) {
     return {
       clearSelectedFile: true,
-      message: rawMessage || "This file exceeds the 20 MB limit.",
+      message: rawMessage || "Este arquivo passa do limite de 20 MB.",
       target: "upload",
     };
   }

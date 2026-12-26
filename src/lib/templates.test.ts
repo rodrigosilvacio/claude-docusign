@@ -67,7 +67,7 @@ test("a dropdown with fewer than two choices cannot be sent", () => {
         },
       ],
     ) ?? "",
-    /dropdown/,
+    /lista suspensa/i,
   );
 });
 
@@ -75,7 +75,7 @@ test("approver roles need no Signature field, but someone has to sign", () => {
   const approver = {
     id: "role-2",
     kind: "approver" as const,
-    name: "Approver",
+    name: "Aprovador",
   };
 
   assert.equal(
@@ -204,7 +204,7 @@ test("describeTemplateDropdownProblem flags unreadable dropdowns and allows read
 
   assert.match(
     narrowProblem ?? "",
-    /A dropdown for Signer on page 1 is too small to show its choices at a readable size/,
+    /Uma lista suspensa de Signer na página 1 é pequena demais para mostrar as opções em tamanho legível/,
   );
 
   // Wider dropdown control with the same choices passes cleanly.
@@ -271,7 +271,7 @@ test("describeTemplateDropdownProblem uses displayed page geometry for rotated P
       { filename: "rotated.pdf", key },
       storage,
     )) ?? "",
-    /too small to show its choices at a readable size/,
+    /pequena demais para mostrar as opções em tamanho legível/,
   );
 
   assert.equal(
@@ -323,7 +323,9 @@ test("getTemplateForBulkSend rejects unreadable dropdowns while getUseTemplateDa
     (error: unknown) =>
       error instanceof TemplateError &&
       error.statusCode === 400 &&
-      /dropdown for Signer on page 1 is too small/.test(error.message),
+      /Uma lista suspensa de Signer na página 1 é pequena demais/.test(
+        error.message,
+      ),
   );
 
   // Use template creates an editable draft, so it must still load.

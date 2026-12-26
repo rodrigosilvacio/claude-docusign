@@ -332,7 +332,7 @@ test("fields are saved like a draft's: never over a newer list, on a page, for a
       { expectedRevision: fieldsRevision, fields: [] },
       database,
     ),
-    assertTemplateError(409, /changed somewhere else/),
+    assertTemplateError(409, /alterados em outro lugar/),
   );
 
   const save = (fields: unknown[]) =>

@@ -8,6 +8,7 @@ import type { FieldRecord } from "../schemas/field.ts";
 import type { SignerRecord } from "../schemas/signer.ts";
 import {
   computeAuditFingerprint,
+  AUDIT_EVENT_LABELS,
   describeAuditActor,
   findTypedValueTooLongForField,
   renderEnvelopeCertificatePdf,
@@ -247,8 +248,8 @@ test("the certificate names the people who were sent a copy", async () => {
     ).then(async (bytes) => (await extractText(bytes)).replace(/\s+/g, " "));
   const full = await render(false);
 
-  assert.ok(full.includes("Copy recipients"));
-  assert.ok(full.includes("They did not sign it."));
+  assert.ok(full.includes("Destinatários de cópia"));
+  assert.ok(full.includes("Não o assinaram."));
   assert.ok(full.includes("Zofia Wiśniewska <zofia@example.com>"));
 
   // The signers' own copy leaves addresses out, as it does for signers.
@@ -267,7 +268,7 @@ test("the certificate names the people who were sent a copy", async () => {
     { seal: saveUnsealed },
   );
 
-  assert.ok(!(await extractText(without)).includes("Copy recipients"));
+  assert.ok(!(await extractText(without)).includes("Destinatários de cópia"));
 });
 
 test("recipient certificates omit a correction's previous email", async () => {
@@ -305,9 +306,9 @@ test("recipient certificates omit a correction's previous email", async () => {
   const redacted = await render(true);
 
   assert.ok(full.includes(previousEmail));
-  assert.ok(full.includes("Signer email corrected from"));
+  assert.ok(full.includes("E-mail do signatário corrigido de"));
   assert.ok(!redacted.includes(previousEmail));
-  assert.ok(redacted.includes("Signer email was corrected"));
+  assert.ok(redacted.includes("O e-mail do signatário foi corrigido"));
 });
 
 test("the certificate credits consent recorded after a signer correction", async () => {
@@ -368,10 +369,10 @@ test("the certificate credits consent recorded after a signer correction", async
       ),
     )
   ).replace(/\s+/g, " ");
-  const signersSection = text.split("Audit events")[0] ?? "";
+  const signersSection = text.split("Eventos de auditoria")[0] ?? "";
 
-  assert.ok(signersSection.includes("disclosure new-version"));
-  assert.ok(!signersSection.includes("disclosure old-version"));
+  assert.ok(signersSection.includes("aviso new-version"));
+  assert.ok(!signersSection.includes("aviso old-version"));
 });
 
 test("the certificate keeps restored consent after a reversed correction", async () => {
@@ -435,9 +436,9 @@ test("the certificate keeps restored consent after a reversed correction", async
       ),
     )
   ).replace(/\s+/g, " ");
-  const signersSection = text.split("Audit events")[0] ?? "";
+  const signersSection = text.split("Eventos de auditoria")[0] ?? "";
 
-  assert.ok(signersSection.includes("disclosure kept-version"));
+  assert.ok(signersSection.includes("aviso kept-version"));
 });
 
 test("numbers and dropdown choices are stamped as text, radio buttons as rings", async () => {
@@ -629,11 +630,11 @@ test("a sent row names the sender, not the first signer (issue #52)", async () =
     const text = await render(redacted);
 
     assert.ok(!text.includes(`${SIGNER_NAME} <sam@sender.example>`), text);
-    assert.match(text, /sent \| sam@sender\.example/);
-    assert.match(text, /reminded_auto \| system/);
+    assert.match(text, /Enviado \| sam@sender\.example/);
+    assert.match(text, /Lembrete automático \| sistema/);
     assert.ok(
       text.includes(
-        `viewed | ${SIGNER_NAME} <${redacted ? "signer" : "lukasz@example.com"}>`,
+        `Visualizado | ${SIGNER_NAME} <${redacted ? "signatário" : "lukasz@example.com"}>`,
       ),
       text,
     );
@@ -774,11 +775,11 @@ test("a long text answer wraps inside its box and is kept whole", async () => {
 });
 
 test("a short text answer is still drawn on one line", async () => {
-  const items = await extractTextItems(await renderOneTextField("Approved"));
+  const items = await extractTextItems(await renderOneTextField("Aprovado"));
 
   assert.deepEqual(
     items.map((item) => item.text),
-    ["Approved"],
+    ["Aprovado"],
   );
 });
 
@@ -811,7 +812,7 @@ test("signing is told when an answer cannot fit its box at a readable size", asy
 
   const tooLong = await findTypedValueTooLongForField(
     [
-      { field, value: "Approved" },
+      { field, value: "Aprovado" },
       { field, value: ISSUE_90_ANSWER },
     ],
     [LETTER_PAGE],
@@ -845,7 +846,7 @@ test("a box shorter than two readable lines takes only one", async () => {
 
   assert.equal(
     await findTypedValueTooLongForField(
-      [{ field, value: "Approved" }],
+      [{ field, value: "Aprovado" }],
       [LETTER_PAGE],
     ),
     null,
@@ -1007,10 +1008,16 @@ test("a typed signature is centred in its box, as a drawn one is", async () => {
   );
 });
 
+const eventByLabel = new Map(
+  Object.entries(AUDIT_EVENT_LABELS).map(([event, label]) => [label, event]),
+);
+
 // Audit rows print "time | event | actor". Returns the events in the order
 // the certificate lists them.
 function certificateEventOrder(text: string): string[] {
-  return [...text.matchAll(/UTC \| ([a-z_]+) \|/g)].map((match) => match[1]);
+  return [...text.matchAll(/UTC \| ([^|]+) \|/g)].map(
+    (match) => eventByLabel.get(match[1] ?? "") ?? `unknown: ${match[1]}`,
+  );
 }
 
 async function renderCertificateText(
@@ -1179,19 +1186,19 @@ test("a captured email is not described as accepted by a mail provider (issue #1
 
   assert.ok(
     text.includes(
-      "captured locally as capture-1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed, not sent",
+      "capturado localmente como capture-1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed, não enviado",
     ),
     text,
   );
   assert.ok(
     !text.includes(
-      "accepted by the mail provider as capture-1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+      "aceito pelo provedor de e-mail como capture-1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
     ),
     text,
   );
   assert.ok(
     text.includes(
-      "accepted by the mail provider as 4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+      "aceito pelo provedor de e-mail como 4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
     ),
     text,
   );

@@ -74,7 +74,7 @@ async function readFormRequest(
 
   if (declaredLength > MAX_REQUEST_BODY_BYTES) {
     return NextResponse.json(
-      { error: "This file exceeds the 20 MB limit." },
+      { error: "Este arquivo passa do limite de 20 MB." },
       { status: 413 },
     );
   }
@@ -83,7 +83,7 @@ async function readFormRequest(
 
   if (!formData) {
     return invalidRequest(
-      "The upload could not be read. Choose the PDF again and retry.",
+      "Não foi possível ler o envio. Escolha o PDF novamente e tente de novo.",
     );
   }
 
@@ -97,7 +97,7 @@ async function readFormRequest(
   }
 
   if (!(uploadedFile instanceof File)) {
-    return invalidRequest("A PDF file is required.");
+    return invalidRequest("É preciso enviar um arquivo PDF.");
   }
 
   return {
@@ -119,7 +119,9 @@ async function readDirectUploadRequest(
   { invalidMessage, labelKey, labelSchema, userId }: PdfUploadRequestOptions,
 ): Promise<PdfUploadRequest | Response> {
   if (!supportsDirectUploads()) {
-    return invalidRequest("Direct uploads are not available on this install.");
+    return invalidRequest(
+      "O envio direto de arquivos não está disponível neste site.",
+    );
   }
 
   const parsedRequest = z
@@ -145,7 +147,7 @@ async function readDirectUploadRequest(
   // Checked here as well as on read, so that nothing outside the user's
   // own pending folder can ever be handed to cleanUp.
   if (!isPendingUploadKey(uploadKey, userId)) {
-    return invalidRequest("Invalid upload reference.");
+    return invalidRequest("Referência de envio inválida.");
   }
 
   // Created on first use, inside the caller's error handling.

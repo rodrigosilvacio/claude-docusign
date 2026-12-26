@@ -15,29 +15,29 @@ export function isManualNudgeAvailable(
   return getManualNudgeAvailableAt(lastNudgedAt) <= nowUnixTimestamp;
 }
 
-const reminderAvailabilityFormatter = new Intl.DateTimeFormat("en-US", {
+const reminderAvailabilityFormatter = new Intl.DateTimeFormat("pt-BR", {
   day: "numeric",
-  hour: "numeric",
+  hour: "2-digit",
   minute: "2-digit",
   month: "long",
-  timeZone: "UTC",
+  timeZone: "America/Sao_Paulo",
 });
 
 const SECONDS_PER_DAY = 24 * 60 * 60;
 
-/** "Off", "Every day", "Every 3 days", "Every week". */
+/** "Desativados", "Todo dia", "A cada 3 dias", "Toda semana". */
 export function formatReminderInterval(intervalDays: number | null): string {
   if (intervalDays === null) {
-    return "Off";
+    return "Desativados";
   }
 
   if (intervalDays === 1) {
-    return "Every day";
+    return "Todo dia";
   }
 
   return intervalDays === 7
-    ? "Every week"
-    : `Every ${String(intervalDays)} days`;
+    ? "Toda semana"
+    : `A cada ${String(intervalDays)} dias`;
 }
 
 /**
@@ -88,9 +88,9 @@ export function isAutomaticReminderDue(
   );
 }
 
-/** "November 23 at 6:34 AM UTC" */
+/** "23 de novembro às 03:34 (horário de Brasília)" */
 export function formatReminderAvailableAt(unixTimestamp: number): string {
   return `${reminderAvailabilityFormatter
     .format(new Date(unixTimestamp * 1000))
-    .replace(/[\u202f\u00a0]/g, " ")} UTC`;
+    .replace(/[\u202f\u00a0]/g, " ")} (horário de Brasília)`;
 }

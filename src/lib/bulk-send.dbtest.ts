@@ -1136,7 +1136,9 @@ test("a template with an unreadable dropdown is refused on preview and leaves ze
     (error: unknown) =>
       error instanceof BulkSendError &&
       error.statusCode === 400 &&
-      /dropdown for Signer on page 1 is too small/.test(error.message),
+      /lista suspensa de Signer na página 1 é pequena demais/.test(
+        error.message,
+      ),
   );
   await assert.rejects(
     bulkSendFromTemplate(userId, narrowTemplate.id, confirmBody(csv), {
@@ -1146,7 +1148,9 @@ test("a template with an unreadable dropdown is refused on preview and leaves ze
     (error: unknown) =>
       error instanceof BulkSendError &&
       error.statusCode === 400 &&
-      /dropdown for Signer on page 1 is too small/.test(error.message),
+      /lista suspensa de Signer na página 1 é pequena demais/.test(
+        error.message,
+      ),
   );
   assert.equal(await countEnvelopes(userId), 1);
   assert.equal((await capturedInvitations()).length, invitationsBefore);

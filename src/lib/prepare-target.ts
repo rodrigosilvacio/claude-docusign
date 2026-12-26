@@ -24,12 +24,12 @@ export function envelopePrepareTarget(envelopeId: string): PrepareTarget {
 
   return {
     backHref: `/envelopes/${id}/signers`,
-    backLinkLabel: "Back to recipients",
+    backLinkLabel: "Voltar aos destinatários",
     cacheKey: envelopeId,
     fieldsUrl: `/api/envelopes/${id}/fields`,
     nextHref: `/envelopes/${id}/review`,
-    nextLabel: "Next →",
-    stepLabel: "Step 3 of 4",
+    nextLabel: "Avançar →",
+    stepLabel: "Etapa 3 de 4",
   };
 }
 
@@ -38,11 +38,11 @@ export function templatePrepareTarget(templateId: string): PrepareTarget {
 
   return {
     backHref: `/templates/${id}/roles`,
-    backLinkLabel: "Back to signers",
+    backLinkLabel: "Voltar aos signatários",
     cacheKey: templatePdfCacheKey(templateId),
     fieldsUrl: `/api/templates/${id}/fields`,
     nextHref: "/templates",
-    nextLabel: "Save template",
-    stepLabel: "Step 3 of 3",
+    nextLabel: "Salvar modelo",
+    stepLabel: "Etapa 3 de 3",
   };
 }

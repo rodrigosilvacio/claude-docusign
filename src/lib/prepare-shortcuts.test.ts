@@ -105,7 +105,7 @@ function createElement(
 test("Backspace and Delete do not delete the selected field from Field settings controls", () => {
   const body = createElement("body");
   const fieldSettings = createElement("section", {
-    attributes: { "aria-label": "Field settings", role: "region" },
+    attributes: { "aria-label": "Configurações do campo", role: "region" },
     parent: body,
   });
   const requiredButton = createElement("button", {
@@ -251,7 +251,7 @@ test("Backspace and Delete delete the selected field only when focus is on the c
   });
   const pdfCanvas = createElement("canvas", { parent: viewport });
   const armedPlaceOverlay = createElement("button", {
-    attributes: { "aria-label": "Place Text on page 1", type: "button" },
+    attributes: { "aria-label": "Posicionar Text na página 1", type: "button" },
     parent: viewport,
   });
   const selectedField = createElement("div", {

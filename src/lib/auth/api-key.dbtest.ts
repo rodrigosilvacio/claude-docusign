@@ -117,7 +117,7 @@ test("a read-only key is let in to read and refused for writing", async () => {
   const admin = await createAdmin();
   const { key } = await createApiKey(
     admin,
-    { expiresInDays: 30, name: "Dashboard", scope: "read" },
+    { expiresInDays: 30, name: "Painel", scope: "read" },
     database,
   );
 

@@ -60,24 +60,24 @@ type UploadCopy = {
 
 const uploadCopy: Record<UploadKind, UploadCopy> = {
   envelope: {
-    busyDescription: "Validating the PDF before you continue to signer setup.",
-    description: "Step 1 of 4 - Upload document",
+    busyDescription: "Validando o PDF antes de seguir para os signatários.",
+    description: "Etapa 1 de 4: enviar documento",
     endpoint: "/api/envelopes",
     labelKey: "title",
-    nameLabel: "Envelope title",
-    namePlaceholder: "e.g., NDA - Client Bravo",
-    steps: ["Upload", "Signers", "Place fields", "Review"],
-    title: "New envelope",
+    nameLabel: "Título do envelope",
+    namePlaceholder: "Ex.: NDA Cliente Bravo",
+    steps: ["Documento", "Signatários", "Campos", "Revisão"],
+    title: "Novo envelope",
   },
   template: {
-    busyDescription: "Validating the PDF before you name who signs.",
-    description: "Step 1 of 3 - Upload document",
+    busyDescription: "Validando o PDF antes de definir quem assina.",
+    description: "Etapa 1 de 3: enviar documento",
     endpoint: "/api/templates",
     labelKey: "name",
-    nameLabel: "Template name",
-    namePlaceholder: "e.g., Consulting agreement",
-    steps: ["Upload", "Signers", "Place fields"],
-    title: "New template",
+    nameLabel: "Nome do modelo",
+    namePlaceholder: "Ex.: Contrato de consultoria",
+    steps: ["Documento", "Signatários", "Campos"],
+    title: "Novo modelo",
   },
 };
 
@@ -98,9 +98,9 @@ type UploadSummary = {
 };
 
 const errorMessageMap: Record<UploadErrorCode, string> = {
-  "invalid-type": "Only PDF files are supported. Please upload a valid PDF.",
+  "invalid-type": "Só aceitamos arquivos PDF. Envie um PDF válido.",
   "preview-unavailable": PREVIEW_UNAVAILABLE_MESSAGE,
-  "too-large": "This file exceeds the 20 MB limit.",
+  "too-large": "Este arquivo passa do limite de 20 MB.",
 };
 
 function formatFileSize(sizeInBytes: number) {
@@ -171,11 +171,11 @@ function UploadShellLayout({
         action={
           copy.labelKey === "title" ? (
             <Link className="btn-quiet min-h-11 px-4" href="/templates">
-              Start from a template
+              Começar de um modelo
             </Link>
           ) : (
             <Link className="btn-quiet min-h-11 px-4" href="/templates">
-              Back to templates
+              Voltar aos modelos
             </Link>
           )
         }
@@ -208,7 +208,7 @@ function UploadShellLayout({
 
           <div
             aria-busy={isBusy}
-            aria-label="Document upload dropzone"
+            aria-label="Área para soltar o documento"
             className={cn(
               "cursor-pointer rounded-[1.25rem] border-2 border-dashed px-6 py-10 text-center transition sm:px-10 sm:py-12",
               dropzoneClasses,
@@ -225,7 +225,7 @@ function UploadShellLayout({
               {isBusy ? (
                 <>
                   <div
-                    aria-label="Upload progress"
+                    aria-label="Progresso do envio"
                     className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-white"
                     role="progressbar"
                   >
@@ -233,7 +233,7 @@ function UploadShellLayout({
                   </div>
                   <div className="space-y-1.5">
                     <p className="text-lg font-bold tracking-[-0.02em] text-(--fg)">
-                      Uploading...
+                      Enviando...
                     </p>
                     <p className="text-sm leading-6 text-(--secondary)">
                       {copy.busyDescription}
@@ -251,17 +251,17 @@ function UploadShellLayout({
                   </span>
                   <div className="space-y-1.5">
                     <p className="text-lg font-bold tracking-[-0.02em] text-(--fg)">
-                      Drag and drop your PDF here
+                      Arraste e solte seu PDF aqui
                     </p>
                     <p className="text-sm text-(--secondary)">
-                      or{" "}
+                      ou{" "}
                       <span className="font-bold text-(--accent-ink) underline decoration-[rgb(var(--accent-rgb)/0.35)] underline-offset-4">
-                        click to browse
+                        clique para escolher
                       </span>
                     </p>
                   </div>
                   <p className="text-[0.8125rem] font-medium text-(--tertiary)">
-                    PDF only - 20 MB max
+                    Somente PDF, até 20 MB
                   </p>
                 </>
               )}
@@ -310,7 +310,7 @@ function UploadShellLayout({
                 type="button"
                 variant="outline"
               >
-                Remove
+                Remover
               </Button>
             </section>
           ) : null}
@@ -321,7 +321,7 @@ function UploadShellLayout({
               loading={isSubmitting}
               onClick={onContinue}
             >
-              Next -&gt;
+              Avançar →
             </ShellButton>
           </div>
         </div>
@@ -460,8 +460,8 @@ export function UploadShell({
         data: null,
         error:
           payload && typeof payload === "object" && "error" in payload
-            ? (payload.error ?? "Something went wrong. Please try again.")
-            : "Something went wrong. Please try again.",
+            ? (payload.error ?? "Algo deu errado. Tente novamente.")
+            : "Algo deu errado. Tente novamente.",
       };
     }
 
@@ -650,7 +650,7 @@ export function UploadShell({
         router.push(redirectPath);
       });
     } catch {
-      setErrorMessage("Something went wrong. Please try again.");
+      setErrorMessage("Algo deu errado. Tente novamente.");
       setIsCreatingDraft(false);
     }
   }
@@ -687,7 +687,7 @@ export function UploadShell({
     >
       <input
         accept=".pdf,application/pdf"
-        aria-label="Upload PDF"
+        aria-label="Enviar PDF"
         className="sr-only"
         onChange={handleInputChange}
         ref={fileInputRef}

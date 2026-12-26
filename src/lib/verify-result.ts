@@ -37,61 +37,57 @@ export type VerifyVerdict = {
   tone: "danger" | "success";
 };
 
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
+const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "long",
   timeStyle: "short",
-  timeZone: "UTC",
+  timeZone: "America/Sao_Paulo",
 });
 
 const STATUS_WORDS: Record<VerifyEnvelopeStatus, string> = {
-  completed: "completed",
-  declined: "declined",
-  voided: "voided",
+  completed: "concluído",
+  declined: "recusado",
+  voided: "cancelado",
 };
 
-function formatUtcTimestamp(timestamp: number): string {
-  return `${dateFormatter.format(new Date(timestamp * 1000))} UTC`;
+function formatTimestamp(timestamp: number): string {
+  return `${dateFormatter.format(new Date(timestamp * 1000))} (horário de Brasília)`;
 }
 
 export function formatVerifyVerdict(result: VerifyResult): VerifyVerdict {
   if (!result.match) {
     return {
       detail:
-        "This site has no record of this exact file. It may be an unsigned copy, have been changed or saved again by another program, come from somewhere else, or belong to a record that has been removed. Check the digital seal in a PDF reader, or ask the sender for their copy.",
-      heading: "No match.",
+        "Este site não tem registro deste arquivo exato. Pode ser uma cópia não assinada, um arquivo alterado ou salvo novamente por outro programa, vindo de outro lugar ou de um registro que foi removido. Confira o selo digital em um leitor de PDF ou peça a cópia do remetente.",
+      heading: "Nenhuma correspondência.",
       tone: "danger",
     };
   }
 
   const fileLabel =
     result.fileKind === "signed-document"
-      ? "signed document"
-      : "audit certificate";
+      ? "documento assinado"
+      : "certificado de auditoria";
 
   if (result.envelopeDeleted) {
     const heading = result.title
-      ? `This file is unchanged. It is the ${fileLabel} this site produced for \u201c${result.title}\u201d.`
-      : `This file is unchanged. It is the ${fileLabel} this site produced.`;
+      ? `Este arquivo não foi alterado. É o ${fileLabel} que este site gerou para \u201c${result.title}\u201d.`
+      : `Este arquivo não foi alterado. É o ${fileLabel} que este site gerou.`;
     const details: string[] = [];
 
     if (result.status) {
       details.push(
-        `The envelope was ${STATUS_WORDS[result.status]}${
-          result.finishedAt !== null
-            ? ` on ${formatUtcTimestamp(result.finishedAt)}`
-            : ""
-        }.`,
+        `O envelope foi ${STATUS_WORDS[result.status]}${result.finishedAt !== null ? ` em ${formatTimestamp(result.finishedAt)}` : ""}.`,
       );
     }
 
     details.push(
       result.deletedAt !== null
-        ? `Its envelope record was deleted from this site on ${formatUtcTimestamp(result.deletedAt)}.`
-        : "Its envelope record has since been deleted from this site.",
+        ? `O registro do envelope foi excluído deste site em ${formatTimestamp(result.deletedAt)}.`
+        : "O registro do envelope já foi excluído deste site.",
     );
 
     if (result.envelopeId) {
-      details.push(`Envelope ID ${result.envelopeId}.`);
+      details.push(`ID do envelope: ${result.envelopeId}.`);
     }
 
     return {
@@ -102,16 +98,8 @@ export function formatVerifyVerdict(result: VerifyResult): VerifyVerdict {
   }
 
   return {
-    detail: `The envelope was ${STATUS_WORDS[result.status]}${
-      result.finishedAt !== null
-        ? ` on ${formatUtcTimestamp(result.finishedAt)}`
-        : ""
-    } with ${result.signerCount} signer${result.signerCount === 1 ? "" : "s"}${
-      result.approverCount
-        ? ` and ${result.approverCount} approver${result.approverCount === 1 ? "" : "s"}`
-        : ""
-    }. Envelope ID ${result.envelopeId}.`,
-    heading: `This file is unchanged. It is the ${fileLabel} this site produced for \u201c${result.title}\u201d.`,
+    detail: `O envelope foi ${STATUS_WORDS[result.status]}${result.finishedAt !== null ? ` em ${formatTimestamp(result.finishedAt)}` : ""} com ${result.signerCount} ${result.signerCount === 1 ? "signatário" : "signatários"}${result.approverCount ? ` e ${result.approverCount} ${result.approverCount === 1 ? "aprovador" : "aprovadores"}` : ""}. ID do envelope: ${result.envelopeId}.`,
+    heading: `Este arquivo não foi alterado. É o ${fileLabel} que este site gerou para \u201c${result.title}\u201d.`,
     tone: "success",
   };
 }

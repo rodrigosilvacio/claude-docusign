@@ -145,7 +145,7 @@ function getResendErrorMessage(error: unknown): string {
     return (error as { message: string }).message;
   }
 
-  return "Email delivery failed.";
+  return "Falha na entrega do e-mail.";
 }
 
 function buildResendOptions(options?: EmailSendOptions) {
@@ -352,7 +352,7 @@ export async function resolveEmailAddresses(
 
 /** What a sender is told when an action needs email and none is connected. */
 export const EMAIL_NOT_CONNECTED_MESSAGE =
-  "Email is not set up yet, so signers can't be emailed. An administrator can finish email setup in Settings, Organization.";
+  "O e-mail ainda não foi configurado, então não é possível avisar os signatários. Um administrador pode concluir a configuração em Configurações, Organização.";
 
 /**
  * Whether an error is createEmailService's refusal for a missing provider

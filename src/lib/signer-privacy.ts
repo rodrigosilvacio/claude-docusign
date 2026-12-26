@@ -12,11 +12,11 @@ import { isHostedMode, readEnv, type EnvSource } from "./utils/env.ts";
 // follows the instance's actual hosting and file storage instead of assuming
 // every install runs on Vercel and Vercel Blob.
 
-const DEFAULT_ORGANIZATION_SUBJECT = "The organization that runs this site";
-const DEFAULT_ORGANIZATION_OBJECT = "the organization that runs this site";
+const DEFAULT_ORGANIZATION_SUBJECT = "A organização que opera este site";
+const DEFAULT_ORGANIZATION_OBJECT = "a organização que opera este site";
 
 const EEA_TRANSFER_CLAUSE =
-  "where information leaves the European Economic Area, it is protected by the EU-US Data Privacy Framework or by standard contractual clauses.";
+  "A transferência internacional de dados deve seguir as regras da LGPD (arts. 33 a 36).";
 
 export type SignerPrivacyHosting = "self-hosted" | "vercel";
 
@@ -95,35 +95,35 @@ export function buildSignerPrivacyProcessorsText(
   const namedOrganization = organizationName?.trim() || null;
   const organizationObject = namedOrganization ?? DEFAULT_ORGANIZATION_OBJECT;
   const intro =
-    "The other parties to the document see your name, email and signature.";
+    "As outras partes do documento veem seu nome, e-mail e assinatura.";
   const emailProvider =
     deployment.email === "smtp"
-      ? "its email provider"
-      : "the email provider (Resend)";
+      ? "o provedor de e-mail dela"
+      : "o provedor de e-mail (Resend)";
 
   if (deployment.hosting === "vercel") {
     const storagePhrase =
       deployment.storage === "blob"
-        ? "file storage (Vercel Blob)"
-        : "the site's configured file storage";
+        ? "o armazenamento de arquivos (Vercel Blob)"
+        : "o armazenamento de arquivos configurado para o site";
 
-    return `${intro} The services that run this site process it for ${organizationObject}: the hosting provider (Vercel), the database provider (such as Neon), ${storagePhrase} and ${emailProvider}. Some are based in the United States; ${EEA_TRANSFER_CLAUSE}`;
+    return `${intro} Os serviços que operam este site tratam os dados em nome de ${organizationObject}: o provedor de hospedagem (Vercel), o provedor de banco de dados (como Supabase ou Neon), ${storagePhrase} e ${emailProvider}. Alguns ficam nos Estados Unidos. ${EEA_TRANSFER_CLAUSE}`;
   }
 
   const hostClause = namedOrganization
-    ? `${namedOrganization} hosts this site`
-    : `${DEFAULT_ORGANIZATION_SUBJECT} hosts it`;
-  const processorTarget = namedOrganization ?? "it";
+    ? `${namedOrganization} hospeda este site`
+    : `${DEFAULT_ORGANIZATION_SUBJECT} o hospeda`;
+  const processorTarget = organizationObject;
 
   if (deployment.storage === "azure") {
-    return `${intro} ${hostClause} and stores documents in its Microsoft Azure storage alongside its database. Any hosting, database or storage provider it uses, and ${emailProvider} when emails are sent, process your information for ${processorTarget}. Where any of those services are based in the United States and ${EEA_TRANSFER_CLAUSE.slice("where ".length)}`;
+    return `${intro} ${hostClause} e guarda os documentos no próprio armazenamento Microsoft Azure, junto com o banco de dados. Os provedores de hospedagem, banco de dados ou armazenamento usados, e ${emailProvider} quando há envio de e-mails, tratam seus dados em nome de ${processorTarget}. Algum desses serviços pode ficar nos Estados Unidos. ${EEA_TRANSFER_CLAUSE}`;
   }
 
   if (deployment.storage === "blob") {
-    return `${intro} ${hostClause} alongside its database. Any hosting or database provider it uses, file storage (Vercel Blob) and ${emailProvider} process your information for ${processorTarget}. Some are based in the United States; ${EEA_TRANSFER_CLAUSE}`;
+    return `${intro} ${hostClause}, junto com o banco de dados. Os provedores de hospedagem ou banco de dados usados, o armazenamento de arquivos (Vercel Blob) e ${emailProvider} tratam seus dados em nome de ${processorTarget}. Alguns ficam nos Estados Unidos. ${EEA_TRANSFER_CLAUSE}`;
   }
 
-  return `${intro} ${hostClause} and stores documents on its own storage alongside its database. Any hosting or database provider it uses, and ${emailProvider} when emails are sent, process your information for ${processorTarget}. Where any of those services are based in the United States and ${EEA_TRANSFER_CLAUSE.slice("where ".length)}`;
+  return `${intro} ${hostClause} e guarda os documentos no próprio armazenamento, junto com o banco de dados. Os provedores de hospedagem ou banco de dados usados, e ${emailProvider} quando há envio de e-mails, tratam seus dados em nome de ${processorTarget}. Algum desses serviços pode ficar nos Estados Unidos. ${EEA_TRANSFER_CLAUSE}`;
 }
 
 /** Builds the text and links for the built-in signer privacy notice. */
@@ -139,18 +139,18 @@ export function buildSignerPrivacyNotice(
   const organizationObject = namedOrganization ?? DEFAULT_ORGANIZATION_OBJECT;
   const deployment = resolveSignerPrivacyDeployment(env);
   const retention = settings.retentionDays
-    ? `Finished documents and their audit trails are deleted ${String(settings.retentionDays)} days after they are finished.`
-    : "Finished documents and their audit trails are kept until the organization deletes them, because they are evidence of an agreement and many must be kept for years by law.";
+    ? `Os documentos finalizados e suas trilhas de auditoria são excluídos ${String(settings.retentionDays)} dias depois da finalização.`
+    : "Os documentos finalizados e suas trilhas de auditoria são guardados até que a organização os exclua, porque são prova de um acordo e a lei exige que muitos sejam mantidos por anos.";
 
   return {
     contact: buildPublicSupportLink(settings.supportAddress),
     deployment,
-    description: `${organizationSubject} uses this site to send documents for electronic signature. This notice says what is collected about you when you sign, why, and what you can do about it.`,
+    description: `${organizationSubject} usa este site para enviar documentos para assinatura eletrônica. Este aviso explica quais dados são coletados quando você assina, por quê e o que você pode fazer a respeito.`,
     organizationObject,
     organizationSubject,
     processors: buildSignerPrivacyProcessorsText(namedOrganization, deployment),
     retention,
-    rights: `You can ask ${organizationObject} for a copy of your information, to correct it, to restrict or object to its use, or to erase it. A signed record may be kept despite a request to erase it while it is needed as evidence or by law (GDPR Article 17(3)). You can also complain to the data protection authority where you live or work.`,
+    rights: `Você pode pedir acesso aos seus dados, correção, informações sobre o uso, oposição ou eliminação (LGPD, art. 18). Para isso, fale com ${organizationObject}. Um registro assinado pode ser mantido mesmo após um pedido de eliminação, enquanto for necessário por obrigação legal ou para o exercício de direitos (LGPD, arts. 7º e 16). Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).`,
   };
 }
 

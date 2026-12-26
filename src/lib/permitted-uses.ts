@@ -10,42 +10,43 @@ export type UseSection = { heading: string; items: string[] };
 
 /** Documents the US laws exclude from electronic signature (ESIGN 103, UETA 3). */
 export const US_EXCLUDED_DOCUMENTS: string[] = [
-  "Wills, codicils and testamentary trusts.",
-  "Adoption, divorce and other family-law matters.",
-  "Court orders, notices and official court documents such as briefs and pleadings.",
-  "Notices of default, foreclosure, eviction or repossession under a credit agreement or lease of a primary residence.",
-  "Notices that utility services (water, heat, power) will be cancelled or terminated.",
-  "Notices that health or life insurance benefits will be cancelled or terminated (not including annuities).",
-  "Product recall notices and notices of material failure that risk health or safety.",
-  "Documents required to accompany the transport or handling of hazardous materials, pesticides or other toxic or dangerous materials.",
-  "Most of the Uniform Commercial Code other than sales and leases (for example negotiable instruments such as promissory notes meant to be transferred).",
-  "Anything else your state or country requires on paper, notarized or witnessed in person, such as many real property deeds.",
+  "Testamentos, codicilos e outras disposições de última vontade.",
+  "Adoção, divórcio e outros assuntos de direito de família.",
+  "Ordens, notificações e documentos judiciais oficiais, como petições e peças processuais.",
+  "Notificações de inadimplência, execução, despejo ou retomada relativas a contrato de crédito ou aluguel da residência principal.",
+  "Avisos de corte ou encerramento de serviços essenciais (água, aquecimento, energia).",
+  "Avisos de cancelamento ou encerramento de benefícios de seguro de saúde ou de vida (exceto anuidades).",
+  "Avisos de recall de produto e de falha grave que coloque em risco a saúde ou a segurança.",
+  "Documentos obrigatórios no transporte ou manuseio de materiais perigosos, agrotóxicos ou outras substâncias tóxicas ou perigosas.",
+  "A maior parte do Uniform Commercial Code, exceto vendas e locações (por exemplo, títulos negociáveis, como notas promissórias feitas para circular).",
+  "Tudo o mais que seu estado ou país exija em papel, com reconhecimento em cartório ou testemunhas presenciais, como muitas escrituras de imóveis.",
 ];
 
 /** Documents that the EU and member states commonly keep out of simple e-signatures. */
 export const EU_LIMITS: string[] = [
-  "Contracts creating or transferring rights in real estate (other than rental), which most member states require in notarial form.",
-  "Contracts that by law need a court, public authority or notary.",
-  "Suretyship and guarantee contracts given by consumers, and family or succession law matters, in many member states.",
-  "Anything your law requires to carry a qualified electronic signature (QES), unless this install has a signing provider and the envelope is sent with qualified signatures, each signer holding a qualified certificate.",
+  "Contratos que criam ou transferem direitos sobre imóveis (exceto locação), que a maioria dos países-membros exige em forma notarial.",
+  "Contratos que por lei exigem tribunal, autoridade pública ou tabelião.",
+  "Fianças e garantias dadas por consumidores e assuntos de família ou sucessão, em muitos países-membros.",
+  "Tudo o que a lei exija com assinatura eletrônica qualificada (QES), a menos que este site tenha um provedor de assinatura e o envelope seja enviado com assinaturas qualificadas, com cada signatário tendo um certificado qualificado.",
 ];
 
 export const WHAT_IT_IS: UseSection = {
-  heading: "What SignuDoc is",
+  heading: "O que o SignuDoc é",
   items: [
-    "A tool for ordinary business agreements: sales and service contracts, NDAs, offer letters, purchase orders, consent and approval forms, and similar documents.",
-    "In the US, signatures made here are electronic signatures under ESIGN and UETA (and New York's ESRA).",
-    "In the EU and UK, they are simple electronic signatures (SES) under eIDAS. A court cannot refuse them only because they are electronic, but you may need to show who signed. The audit certificate, the sealed PDF and the optional access code or email code help with that.",
+    "Uma ferramenta para acordos comerciais comuns: contratos de venda e de serviços, NDAs, cartas de oferta, pedidos de compra, formulários de consentimento e aprovação e documentos semelhantes.",
+    "No Brasil, são assinaturas eletrônicas sem certificado ICP-Brasil. A MP 2.200-2/2001 (art. 10, § 2º) admite esse meio quando as partes o aceitam. Documentos que exigem assinatura qualificada (Lei 14.063/2020) não devem ser enviados por aqui.",
+    "Nos Estados Unidos, as assinaturas feitas aqui são assinaturas eletrônicas segundo o ESIGN e a UETA (e o ESRA de Nova York).",
+    "Na União Europeia e no Reino Unido, são assinaturas eletrônicas simples (SES) segundo o eIDAS. Um tribunal não pode recusá-las só por serem eletrônicas, mas você pode precisar mostrar quem assinou. O certificado de auditoria, o PDF selado e o código de acesso ou por e-mail (opcionais) ajudam nisso.",
   ],
 };
 
 export const WHAT_IT_IS_NOT: UseSection = {
-  heading: "What SignuDoc is not",
+  heading: "O que o SignuDoc não é",
   items: [
-    "Not an advanced (AdES) or qualified (QES) electronic signature under eIDAS as it comes. An install can add a signing provider, and then a sender can ask each signer to sign with an advanced or qualified signature in their own name through it; without one, the seal on finished PDFs is the install's own or, with a seal certificate the organization buys, an advanced electronic seal for the organization, not for the signers.",
-    "Not a validated FDA 21 CFR Part 11 system as it comes. An administrator can turn on Part 11 mode (signers sign with their own confirmed accounts and password, and each signature shows its meaning), but your organization still has to validate the install, write and follow its own procedures, and certify its electronic signatures to the FDA.",
-    "Not a HIPAA-covered service. Do not send protected health information unless your organization has its own agreements and controls for every service the install uses.",
-    "Not a consumer-disclosure system beyond the electronic-records agreement each signer gives. If a law requires you to deliver specific consumer notices electronically, check that its own rules are met.",
-    "Not legal advice. Whoever runs this install decides which documents it may be used for.",
+    "Não é, por padrão, uma assinatura eletrônica avançada (AdES) ou qualificada (QES) segundo o eIDAS. É possível adicionar um provedor de assinatura e, com ele, pedir que cada signatário assine com uma assinatura avançada ou qualificada em seu próprio nome. Sem um provedor, o selo dos PDFs finais é do próprio site ou, com um certificado de selo comprado pela organização, um selo eletrônico avançado da organização, e não dos signatários.",
+    "Não é, por padrão, um sistema validado segundo o FDA 21 CFR Part 11. Um administrador pode ativar o modo Part 11 (os signatários assinam com conta e senha próprias e cada assinatura mostra o seu significado), mas a sua organização ainda precisa validar o site, escrever e seguir os próprios procedimentos e certificar as assinaturas eletrônicas junto à FDA.",
+    "Não é um serviço coberto pela HIPAA. Não envie informações de saúde protegidas, a menos que a sua organização tenha contratos e controles próprios para cada serviço usado pelo site.",
+    "Não é um sistema de comunicações obrigatórias ao consumidor, além do aceite de registros eletrônicos dado por cada signatário. Se uma lei exigir avisos específicos por meio eletrônico, confira se as regras dela são cumpridas.",
+    "Não é aconselhamento jurídico. Quem opera este site decide para quais documentos ele pode ser usado.",
   ],
 };

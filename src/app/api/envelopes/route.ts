@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   }
 
   const draftRequest = await readPdfUploadRequest(request, {
-    invalidMessage: "Invalid envelope request.",
+    invalidMessage: "Solicitação de envelope inválida.",
     labelKey: "title",
     labelSchema: envelopeTitleSchema,
     userId: session.user.id,
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "Unable to create the draft envelope." },
+      { error: "Não foi possível criar o rascunho do envelope." },
       { status: 500 },
     );
   } finally {

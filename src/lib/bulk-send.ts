@@ -742,8 +742,8 @@ async function sendOneRow(
   } catch (error) {
     if (
       error instanceof EnvelopeMutationError &&
-      (error.message === "Only draft envelopes can be sent." ||
-        error.message === "This envelope has already been sent.") &&
+      (error.message === "Só rascunhos podem ser enviados." ||
+        error.message === "Este envelope já foi enviado.") &&
       (await invitationWasRecorded(envelopeId, database))
     ) {
       return sentRow(row, envelopeId);

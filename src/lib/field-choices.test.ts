@@ -45,17 +45,19 @@ test("an editor box shows what was typed only while it still stands for what is 
   assert.equal(labelTextToShow("  ", null), "  ");
 });
 
-test("a number field takes plain and comma-grouped numbers and nothing else", () => {
+test("a number field takes numbers in Brazilian notation and nothing else", () => {
   for (const entry of [
     "0",
     "1250",
-    "12.5",
+    "12,5",
+    "1250,50",
     "-3",
-    "+7.25",
+    "+7,25",
     " 42 ",
-    "1,250",
-    "1,250,000.75",
-    "-12,000",
+    "1.250",
+    "1.250,50",
+    "1.250.000,75",
+    "-12.000",
   ]) {
     assert.equal(isNumberEntry(entry), true, entry);
   }
@@ -63,14 +65,17 @@ test("a number field takes plain and comma-grouped numbers and nothing else", ()
   for (const entry of [
     "",
     "abc",
-    "12,5",
-    "1,25",
+    "12.5",
+    "1.25",
+    "1250.50",
+    "1,250.50",
+    "1,250,000",
     "1.2.3",
-    "12.",
-    ".5",
+    "12,",
+    ",5",
     "1e5",
     "1 250",
-    "12,5000",
+    "12.5000",
     "٣",
     "12%",
     "$12",
@@ -210,7 +215,7 @@ test("a group of radio buttons counts as one thing to do", () => {
 });
 
 test("what a signer enters must be a number, or one of the choices offered", () => {
-  assert.equal(describeEntryProblem({ type: "number" }, "12.5"), null);
+  assert.equal(describeEntryProblem({ type: "number" }, "12,5"), null);
   assert.equal(
     describeEntryProblem({ type: "number" }, "twelve"),
     NUMBER_ENTRY_MESSAGE,
@@ -273,10 +278,19 @@ test("a checkbox group's rule sets how few and how many boxes may be ticked", ()
   assert.deepEqual(selectionBounds("exactly", 2, 4), { max: 2, min: 2 });
   assert.deepEqual(selectionBounds("all", undefined, 3), { max: 3, min: 3 });
 
-  assert.equal(describeSelectionRule("at_least", 1), "Tick at least 1 box");
-  assert.equal(describeSelectionRule("at_most", 5), "Tick at most 5 boxes");
-  assert.equal(describeSelectionRule("exactly", 2), "Tick exactly 2 boxes");
-  assert.equal(describeSelectionRule("all", null), "Tick every box");
+  assert.equal(
+    describeSelectionRule("at_least", 1),
+    "Marque no mínimo 1 caixa",
+  );
+  assert.equal(
+    describeSelectionRule("at_most", 5),
+    "Marque no máximo 5 caixas",
+  );
+  assert.equal(
+    describeSelectionRule("exactly", 2),
+    "Marque exatamente 2 caixas",
+  );
+  assert.equal(describeSelectionRule("all", null), "Marque todas as caixas");
 });
 
 test("a checkbox group needs company and a rule it can meet", () => {
@@ -328,7 +342,7 @@ test("a checkbox group needs company and a rule it can meet", () => {
       { kind: "checkbox_group_size", signerId },
       "Riley",
     ),
-    /checkbox group for Riley has only one box/,
+    /grupo de caixas de seleção de Riley tem só uma caixa/,
   );
 });
 
@@ -415,6 +429,6 @@ test("checkbox groups are judged a group at a time, against their rules", () => 
       selectionCount: 2,
       selectionRule: "exactly",
     }),
-    "Tick exactly 2 boxes in each checkbox group.",
+    "Marque exatamente 2 caixas em cada grupo de caixas de seleção.",
   );
 });
