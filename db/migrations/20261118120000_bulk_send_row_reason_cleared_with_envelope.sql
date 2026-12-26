@@ -6,12 +6,12 @@
 -- and its status stay, so a retry of the batch still does not send it
 -- again.
 
-create or replace function public.clear_bulk_send_row_reason()
+create or replace function clear_bulk_send_row_reason()
 returns trigger
 language plpgsql
 as $$
 begin
-  update public.bulk_send_batch_rows
+  update bulk_send_batch_rows
   set reason = null
   where envelope_id = old.id and reason is not null;
 
@@ -20,8 +20,8 @@ end;
 $$;
 
 drop trigger if exists envelopes_clear_bulk_send_row_reason
-  on public.envelopes;
+  on envelopes;
 
 create trigger envelopes_clear_bulk_send_row_reason
-  before delete on public.envelopes
-  for each row execute function public.clear_bulk_send_row_reason();
+  before delete on envelopes
+  for each row execute function clear_bulk_send_row_reason();

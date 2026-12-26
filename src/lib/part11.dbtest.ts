@@ -36,9 +36,7 @@ after(async () => {
   await database.query(`delete from account where "userId" = any($1)`, [
     createdUsers,
   ]);
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
 });
 
@@ -48,7 +46,7 @@ async function createUser(role: "admin" | "user" = "user") {
   createdUsers.push(id);
   await database.query(
     `
-      insert into public."user" (
+      insert into "user" (
         id, name, email, role, "emailVerified", identity_verified_at,
         identity_verified_name, identity_verified_email
       ) values ($1, $2, $3, $4, true, 1, $2, $3)

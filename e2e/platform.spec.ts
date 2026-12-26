@@ -26,11 +26,11 @@ test.afterAll(async () => {
 test("the cleanup route runs for Vercel's cron call and tells a stranger nothing", async ({
   request,
 }) => {
-  await database.query("delete from public.rate_limits where key = $1", [
+  await database.query("delete from rate_limits where key = $1", [
     RETENTION_RATION_KEY,
   ]);
   await database.query(
-    "insert into public.rate_limits (key, count, expires_at) values ('e2e-finished-window', 3, 1)",
+    "insert into rate_limits (key, count, expires_at) values ('e2e-finished-window', 3, 1)",
   );
 
   // This deployment has no CRON_SECRET, like one made with the Deploy
@@ -42,7 +42,7 @@ test("the cleanup route runs for Vercel's cron call and tells a stranger nothing
 
   // It did the work: the finished window is gone.
   const leftover = await database.query(
-    "select 1 from public.rate_limits where key = 'e2e-finished-window'",
+    "select 1 from rate_limits where key = 'e2e-finished-window'",
   );
 
   expect(leftover.rowCount).toBe(0);
@@ -55,7 +55,7 @@ test("the cleanup route runs for Vercel's cron call and tells a stranger nothing
 
   // Both were counted against the hourly ration.
   const ration = await database.query<{ count: number }>(
-    "select count from public.rate_limits where key = $1",
+    "select count from rate_limits where key = $1",
     [RETENTION_RATION_KEY],
   );
 
@@ -71,7 +71,7 @@ test("sign-in attempts are limited, and counted in the database", async ({
   const countRows = async () =>
     (
       await database.query<{ total: number }>(
-        "select count(*)::int as total from public.rate_limits",
+        "select count(*)::int as total from rate_limits",
       )
     ).rows[0]?.total ?? 0;
   const before = await countRows();

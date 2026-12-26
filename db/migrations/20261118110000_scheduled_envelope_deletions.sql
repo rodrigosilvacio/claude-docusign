@@ -4,8 +4,8 @@
 -- daily cleanup deletes it once the wait is over, and never before the
 -- sender has been told.
 
-create table if not exists public.scheduled_envelope_deletions (
-  envelope_id text primary key references public.envelopes (id) on delete cascade,
+create table if not exists scheduled_envelope_deletions (
+  envelope_id text primary key references envelopes (id) on delete cascade,
   -- Who asked. No foreign key: the request stands, and the record names
   -- them, after their account is gone.
   requested_by_user_id text not null,
@@ -32,4 +32,4 @@ create table if not exists public.scheduled_envelope_deletions (
 );
 
 create index if not exists scheduled_envelope_deletions_due_idx
-  on public.scheduled_envelope_deletions (delete_after);
+  on scheduled_envelope_deletions (delete_after);

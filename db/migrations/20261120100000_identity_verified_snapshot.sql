@@ -4,12 +4,12 @@
 -- or through the email change flow) needs an administrator to confirm the
 -- person again before they can sign.
 
-alter table public."user"
+alter table "user"
   add column if not exists identity_verified_name text,
   add column if not exists identity_verified_email text;
 
 -- Confirmations made before this change were of the account as it is now.
-update public."user"
+update "user"
 set
   identity_verified_name = name,
   identity_verified_email = email

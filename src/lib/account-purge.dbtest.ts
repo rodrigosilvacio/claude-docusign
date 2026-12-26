@@ -36,9 +36,7 @@ before(async () => {
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
   await rm(storageDir, { force: true, recursive: true });
 });
@@ -49,7 +47,7 @@ async function createUser(role: "admin" | "user" = "user") {
   createdUsers.push(id);
   await database.query(
     `
-      insert into public."user" (id, name, email, role, "emailVerified")
+      insert into "user" (id, name, email, role, "emailVerified")
       values ($1, $2, $3, $4, true)
     `,
     [id, `Person ${id.slice(0, 4)}`, `${id}@example.test`, role],
@@ -138,10 +136,9 @@ async function envelopeRow(envelopeId: string) {
 }
 
 async function accountExists(userId: string) {
-  const result = await database.query(
-    `select 1 from public."user" where id = $1`,
-    [userId],
-  );
+  const result = await database.query(`select 1 from "user" where id = $1`, [
+    userId,
+  ]);
 
   return result.rowCount === 1;
 }
@@ -244,7 +241,7 @@ test("once the finished envelopes are handed over, no other envelope of the acco
 test("with no administrator to take it, an envelope completed during the deletion keeps its account", async () => {
   // No administrator is left for the length of this test.
   const administrators = await database.query<{ id: string }>(
-    `update public."user" set role = 'user' where role = 'admin' returning id`,
+    `update "user" set role = 'user' where role = 'admin' returning id`,
   );
 
   try {
@@ -280,7 +277,7 @@ test("with no administrator to take it, an envelope completed during the deletio
     );
   } finally {
     await database.query(
-      `update public."user" set role = 'admin' where id = any($1)`,
+      `update "user" set role = 'admin' where id = any($1)`,
       [administrators.rows.map((row) => row.id)],
     );
   }

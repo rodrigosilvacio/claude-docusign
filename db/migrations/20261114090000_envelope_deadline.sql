@@ -7,20 +7,20 @@
 --   that the deadline passed, so it tells them only once.
 -- * audit_events: two new kinds, for a changed deadline and a passed one.
 
-alter table public.envelopes
+alter table envelopes
   add column if not exists expires_at bigint,
   add column if not exists expiry_notified_at bigint;
 
 create index if not exists idx_envelopes_expiry_due
-  on public.envelopes(expires_at)
+  on envelopes(expires_at)
   where status = 'sent'
     and expires_at is not null
     and expiry_notified_at is null;
 
-alter table public.audit_events
+alter table audit_events
   drop constraint if exists audit_events_event_check;
 
-alter table public.audit_events
+alter table audit_events
   add constraint audit_events_event_check
     check (event in (
       'created',

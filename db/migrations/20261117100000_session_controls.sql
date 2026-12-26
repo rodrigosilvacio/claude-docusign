@@ -9,10 +9,10 @@
 -- * app_settings.session_max_hours: hours after sign-in when a session ends
 --   whatever happens. Null means Better Auth's 7 days.
 
-alter table public.session
+alter table session
   add column if not exists last_active_at bigint;
 
-alter table public.app_settings
+alter table app_settings
   add column if not exists session_idle_minutes integer
     check (session_idle_minutes is null or session_idle_minutes between 5 and 1440),
   add column if not exists session_max_hours integer

@@ -3,26 +3,26 @@
 -- boxes the signer must tick: at least, at most or exactly `selection_count`
 -- of them, or all of them. Every box of a group holds the same rule.
 
-alter table public.fields
+alter table fields
   add column if not exists selection_rule text,
   add column if not exists selection_count smallint;
 
-alter table public.fields
+alter table fields
   drop constraint if exists fields_group_only_on_radios;
 
-alter table public.fields
+alter table fields
   drop constraint if exists fields_group_only_on_choices;
 
-alter table public.fields
+alter table fields
   add constraint fields_group_only_on_choices check (
     (type <> 'radio' or group_id is not null)
     and (group_id is null or type in ('radio', 'checkbox'))
   );
 
-alter table public.fields
+alter table fields
   drop constraint if exists fields_selection_rule_only_on_checkbox_groups;
 
-alter table public.fields
+alter table fields
   add constraint fields_selection_rule_only_on_checkbox_groups check (
     (selection_rule is not null) = (type = 'checkbox' and group_id is not null)
     and (

@@ -35,7 +35,7 @@ before(async () => {
   // There is one settings row for the whole database. Whatever other tests
   // left in it is put back afterwards.
   const existing = await database.query<{ consent_disclosure: string | null }>(
-    "select consent_disclosure from public.app_settings where id",
+    "select consent_disclosure from app_settings where id",
   );
 
   hadSettingsRow = existing.rows.length > 0;
@@ -45,17 +45,15 @@ before(async () => {
 after(async () => {
   if (hadSettingsRow) {
     await database.query(
-      "update public.app_settings set consent_disclosure = $1 where id",
+      "update app_settings set consent_disclosure = $1 where id",
       [disclosureBefore],
     );
   } else {
-    await database.query("delete from public.app_settings where id");
+    await database.query("delete from app_settings where id");
   }
 
   invalidateSettingsCache();
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
 });
 
@@ -64,7 +62,7 @@ async function setDisclosure(text: string | null) {
 
   await database.query(
     `
-      insert into public.app_settings (id, consent_disclosure, created_at, updated_at)
+      insert into app_settings (id, consent_disclosure, created_at, updated_at)
       values (true, $1, $2, $2)
       on conflict (id) do update set consent_disclosure = excluded.consent_disclosure
     `,
@@ -81,7 +79,7 @@ async function sentEnvelope() {
 
   createdUsers.push(userId);
   await database.query(
-    `insert into public."user" (id, name, email, role) values ($1, 'Dollar $$ Consulting', $2, 'user')`,
+    `insert into "user" (id, name, email, role) values ($1, 'Dollar $$ Consulting', $2, 'user')`,
     [userId, `${userId}@example.test`],
   );
   await database.query(
@@ -214,11 +212,11 @@ test("a change to the support address after the page loaded is refused too", asy
   const before = await getSigningPayloadForToken(token, { database });
   const supportBefore = await database.query<{
     support_address: string | null;
-  }>("select support_address from public.app_settings where id");
+  }>("select support_address from app_settings where id");
 
   try {
     await database.query(
-      "update public.app_settings set support_address = 'new-help@example.test' where id",
+      "update app_settings set support_address = 'new-help@example.test' where id",
     );
     // The settings cache in this process still holds the old address, as
     // another server instance would. The signing page must not use it.
@@ -236,7 +234,7 @@ test("a change to the support address after the page loaded is refused too", asy
     );
   } finally {
     await database.query(
-      "update public.app_settings set support_address = $1 where id",
+      "update app_settings set support_address = $1 where id",
       [supportBefore.rows[0]?.support_address ?? null],
     );
     invalidateSettingsCache();

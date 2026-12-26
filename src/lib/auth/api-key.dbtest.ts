@@ -37,9 +37,7 @@ before(async () => {
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   replaceDbPoolForTests(replaced ?? database);
   await database.end();
 });
@@ -50,7 +48,7 @@ async function createAdmin() {
   createdUsers.push(id);
   await database.query(
     `
-      insert into public."user" (id, name, email, role, "emailVerified")
+      insert into "user" (id, name, email, role, "emailVerified")
       values ($1, $2, $3, 'admin', true)
     `,
     [id, `Person ${id.slice(0, 4)}`, `${id}@example.test`],

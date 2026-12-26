@@ -48,12 +48,12 @@ async function insertDraft(): Promise<{ envelopeId: string; userId: string }> {
   const envelopeId = randomUUID();
 
   await database.query(
-    `insert into public."user" (id, name, email) values ($1, $2, $3)`,
+    `insert into "user" (id, name, email) values ($1, $2, $3)`,
     [userId, "Thumbnail Tester", `thumbnail+${userId}@example.com`],
   );
   await database.query(
     `
-      insert into public.envelopes (
+      insert into envelopes (
         id, user_id, title, source_pdf_key, source_pdf_filename,
         source_pdf_size_bytes, page_count, source_pdf_hash
       ) values ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -107,9 +107,7 @@ before(async () => {
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = any($1)`, [
-    userIds,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [userIds]);
   await database.end();
   await rm(storageDir, { force: true, recursive: true });
 });
@@ -262,7 +260,7 @@ test("a picture written while its draft is being deleted does not stay behind", 
     getObjectStream: (key) => storageService.getObjectStream(key),
     headObject: (key) => storageService.headObject(key),
     async putObject(input) {
-      await database.query("delete from public.envelopes where id = $1", [
+      await database.query("delete from envelopes where id = $1", [
         draft.envelopeId,
       ]);
       await storageService.deleteObject(input.key);
@@ -322,7 +320,7 @@ test("a picture stays with an envelope that is handed to another account", async
   // What closing an account does to its finished envelopes: the row moves,
   // the files stay where they were stored.
   await database.query(
-    "update public.envelopes set status = 'completed', user_id = $1 where id = $2",
+    "update envelopes set status = 'completed', user_id = $1 where id = $2",
     [keeper.userId, draft.envelopeId],
   );
 
@@ -365,7 +363,7 @@ test("a picture stored while a finished envelope is being deleted does not stay 
   const draft = await insertDraft();
 
   await database.query(
-    "update public.envelopes set status = 'completed' where id = $1",
+    "update envelopes set status = 'completed' where id = $1",
     [draft.envelopeId],
   );
 

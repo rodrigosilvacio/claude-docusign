@@ -21,24 +21,24 @@
 -- and would leave an approver out of the signing order. Roll back past this
 -- migration only with no approvers on envelopes out for signature.
 
-alter table public.signers
+alter table signers
   drop constraint if exists signers_role_check;
 
-alter table public.signers
+alter table signers
   add constraint signers_role_check
     check (role in ('signer', 'approver', 'cc'));
 
-alter table public.signers
+alter table signers
   drop constraint if exists signers_copy_recipient_has_no_step;
 
-alter table public.signers
+alter table signers
   add constraint signers_copy_recipient_has_no_step
     check (role in ('signer', 'approver') or signing_step is null);
 
-alter table public.signers
+alter table signers
   drop constraint if exists signers_copy_recipient_never_signs;
 
-alter table public.signers
+alter table signers
   add constraint signers_copy_recipient_never_signs
     check (
       role in ('signer', 'approver')
@@ -47,13 +47,13 @@ alter table public.signers
 
 -- An approver places no fields. Checked when fields are saved and when the
 -- envelope is sent; this keeps a row written by hand from slipping through.
-create or replace function public.signudoc_fields_not_for_approvers()
+create or replace function signudoc_fields_not_for_approvers()
 returns trigger
 language plpgsql
 as $$
 begin
   if exists (
-    select 1 from public.signers s
+    select 1 from signers s
     where s.id = new.signer_id
       and s.envelope_id = new.envelope_id
       and s.role = 'approver'
@@ -66,16 +66,16 @@ begin
 end;
 $$;
 
-drop trigger if exists fields_not_for_approvers on public.fields;
+drop trigger if exists fields_not_for_approvers on fields;
 
 create trigger fields_not_for_approvers
-  before insert or update of signer_id on public.fields
-  for each row execute function public.signudoc_fields_not_for_approvers();
+  before insert or update of signer_id on fields
+  for each row execute function signudoc_fields_not_for_approvers();
 
-alter table public.audit_events
+alter table audit_events
   drop constraint if exists audit_events_event_check;
 
-alter table public.audit_events
+alter table audit_events
   add constraint audit_events_event_check
     check (event in (
       'created',

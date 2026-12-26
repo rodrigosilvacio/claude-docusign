@@ -13,14 +13,11 @@ export async function startSendLimitAfresh(
   database: pg.Client,
   userId: string,
 ): Promise<void> {
-  await database.query(
-    "delete from public.rate_limits where key = any($1::text[])",
-    [
-      [`envelope-send:${userId}`, `draft-create:${userId}`].map((key) =>
-        createHash("sha256").update(key).digest("hex"),
-      ),
-    ],
-  );
+  await database.query("delete from rate_limits where key = any($1::text[])", [
+    [`envelope-send:${userId}`, `draft-create:${userId}`].map((key) =>
+      createHash("sha256").update(key).digest("hex"),
+    ),
+  ]);
 }
 
 // One account may also start twenty drafts in ten minutes (the limit in
@@ -29,7 +26,7 @@ export async function startDraftLimitAfresh(
   database: pg.Client,
   userId: string,
 ): Promise<void> {
-  await database.query("delete from public.rate_limits where key = $1", [
+  await database.query("delete from rate_limits where key = $1", [
     createHash("sha256").update(`draft-create:${userId}`).digest("hex"),
   ]);
 }

@@ -67,9 +67,7 @@ before(async () => {
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
   await rm(storageDir, { force: true, recursive: true });
 });
@@ -80,7 +78,7 @@ async function createUser(role: "admin" | "user") {
 
   createdUsers.push(id);
   await database.query(
-    `insert into public."user" (id, name, email, role) values ($1, 'Avery Admin', $2, $3)`,
+    `insert into "user" (id, name, email, role) values ($1, 'Avery Admin', $2, $3)`,
     [id, email, role],
   );
 
@@ -1081,18 +1079,16 @@ test("an administrator whose role is being taken away waits for it, and is then 
   try {
     // As taking the role away does: the account row first.
     await demotion.query("begin");
-    await demotion.query(
-      `select id from public."user" where id = $1 for update`,
-      [admin.userId],
-    );
+    await demotion.query(`select id from "user" where id = $1 for update`, [
+      admin.userId,
+    ]);
 
     const scheduling = scheduleAs(admin, envelope.envelopeId, "Done.");
 
     await delay(300);
-    await demotion.query(
-      `update public."user" set role = 'user' where id = $1`,
-      [admin.userId],
-    );
+    await demotion.query(`update "user" set role = 'user' where id = $1`, [
+      admin.userId,
+    ]);
     await demotion.query("commit");
 
     await assert.rejects(scheduling, rejectsWith(403));
@@ -1116,14 +1112,12 @@ test("a request running while the administrator's handed-over envelopes move doe
     // In the order taking the role away uses: the account row, the audit
     // trail lock, then the envelopes it moves to the administrator who stays.
     await demotion.query("begin");
-    await demotion.query(
-      `select id from public."user" where id = $1 for update`,
-      [admin.userId],
-    );
-    await demotion.query(
-      `update public."user" set role = 'user' where id = $1`,
-      [admin.userId],
-    );
+    await demotion.query(`select id from "user" where id = $1 for update`, [
+      admin.userId,
+    ]);
+    await demotion.query(`update "user" set role = 'user' where id = $1`, [
+      admin.userId,
+    ]);
     await demotion.query("select pg_advisory_xact_lock($1)", [
       SYSTEM_AUDIT_LOCK_ID,
     ]);
@@ -1156,7 +1150,7 @@ test("a scheduled deletion still runs after the administrator who asked loses th
   const now = Math.floor(Date.now() / 1000);
 
   await scheduleAs(admin, envelope.envelopeId, "Asked for.", { now });
-  await database.query(`update public."user" set role = 'user' where id = $1`, [
+  await database.query(`update "user" set role = 'user' where id = $1`, [
     admin.userId,
   ]);
 

@@ -14,8 +14,8 @@
 -- An older version of the app runs on the migrated database and ignores
 -- both columns.
 
-alter table public.templates
+alter table templates
   add column if not exists fields_revision integer not null default 0;
 
-alter table public.templates
+alter table templates
   add column if not exists pages jsonb;

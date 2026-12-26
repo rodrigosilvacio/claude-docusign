@@ -303,11 +303,11 @@ before(async () => {
 });
 
 beforeEach(async () => {
-  await database.query(`truncate public."user" cascade`);
-  await database.query("delete from public.system_audit_events");
-  await database.query("delete from public.app_settings");
-  await database.query("delete from public.rate_limits");
-  await database.query("delete from public.verification");
+  await database.query(`truncate "user" cascade`);
+  await database.query("delete from system_audit_events");
+  await database.query("delete from app_settings");
+  await database.query("delete from rate_limits");
+  await database.query("delete from verification");
   clearRateLimitStoreForTests();
   invalidateSettingsCache();
   await saveSettings({ signupMode: "open" }, database);
@@ -320,9 +320,9 @@ beforeEach(async () => {
 
 after(async () => {
   try {
-    await database.query(`truncate public."user" cascade`);
-    await database.query("delete from public.system_audit_events");
-    await database.query("delete from public.app_settings");
+    await database.query(`truncate "user" cascade`);
+    await database.query("delete from system_audit_events");
+    await database.query("delete from app_settings");
     replaceDbPoolForTests(replaced ?? database);
     await database.end();
   } finally {

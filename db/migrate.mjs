@@ -54,14 +54,14 @@ export async function runMigrations({
   try {
     await client.query("select pg_advisory_lock($1)", [ADVISORY_LOCK_ID]);
     await client.query(`
-      create table if not exists public.signudoc_migrations (
+      create table if not exists signudoc_migrations (
         version text primary key,
         applied_at timestamptz not null default now()
       )
     `);
 
     const appliedResult = await client.query(
-      "select version from public.signudoc_migrations",
+      "select version from signudoc_migrations",
     );
     const appliedVersions = new Set(
       appliedResult.rows.map((row) => row.version),
@@ -83,7 +83,7 @@ export async function runMigrations({
       try {
         await client.query(sql);
         await client.query(
-          "insert into public.signudoc_migrations (version) values ($1)",
+          "insert into signudoc_migrations (version) values ($1)",
           [version],
         );
         await client.query("commit");

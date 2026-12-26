@@ -137,7 +137,7 @@ function createFakeDb(options: FakeDbOptions) {
         return queryResult([], 1);
       }
 
-      if (normalized.startsWith("insert into public.rate_limits")) {
+      if (normalized.startsWith("insert into rate_limits")) {
         const [key, now, windowMs] = params as [string, number, number];
         const existing = rateLimits.get(key);
         const next =
@@ -149,11 +149,7 @@ function createFakeDb(options: FakeDbOptions) {
         return queryResult([{ count: next.count, expires_at: next.expiresAt }]);
       }
 
-      if (
-        normalized.startsWith(
-          "select count, expires_at from public.rate_limits",
-        )
-      ) {
+      if (normalized.startsWith("select count, expires_at from rate_limits")) {
         const [key, now] = params as [string, number];
         const existing = rateLimits.get(key);
 
@@ -166,7 +162,7 @@ function createFakeDb(options: FakeDbOptions) {
         ]);
       }
 
-      if (normalized.startsWith("delete from public.rate_limits")) {
+      if (normalized.startsWith("delete from rate_limits")) {
         return queryResult([], 0);
       }
 

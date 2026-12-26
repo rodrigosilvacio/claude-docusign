@@ -18,16 +18,16 @@
 -- https://app.example.com) an administrator allows to frame signing
 -- pages. Empty means embedding is off.
 
-alter table public.envelopes
+alter table envelopes
   add column if not exists delivery text not null default 'email'
     check (delivery in ('email', 'embedded'));
 
-alter table public.signers
+alter table signers
   add column if not exists embed_origin text,
   add column if not exists embed_link_opened_at bigint;
 
-create table if not exists public.embed_allowed_origins (
+create table if not exists embed_allowed_origins (
   origin text primary key check (length(origin) between 8 and 255),
-  created_by text references public."user"(id) on delete set null,
+  created_by text references "user"(id) on delete set null,
   created_at bigint not null
 );

@@ -20,34 +20,34 @@
 -- database, but signs a document whose signers share a step one after the
 -- other, and only invites the first of them when it is sent.
 
-alter table public.signers
+alter table signers
   add column if not exists signing_step integer;
 
-alter table public.signers
+alter table signers
   drop constraint if exists signers_signing_step_check;
 
-alter table public.signers
+alter table signers
   add constraint signers_signing_step_check
     check (signing_step is null or signing_step > 0);
 
-alter table public.signers
+alter table signers
   drop constraint if exists signers_copy_recipient_has_no_step;
 
-alter table public.signers
+alter table signers
   add constraint signers_copy_recipient_has_no_step
     check (role = 'signer' or signing_step is null);
 
-update public.signers
+update signers
 set signing_step = sign_order
 where role = 'signer'
   and signing_step is null;
 
-drop index if exists public.idx_signers_single_notified;
+drop index if exists idx_signers_single_notified;
 
-alter table public.templates
+alter table templates
   drop constraint if exists templates_roles_check;
 
-alter table public.templates
+alter table templates
   add constraint templates_roles_check check (
     case
       when jsonb_typeof(roles) = 'array'

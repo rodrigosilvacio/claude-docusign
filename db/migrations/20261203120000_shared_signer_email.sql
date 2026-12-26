@@ -12,4 +12,4 @@
 drop index if exists idx_signers_envelope_email;
 
 create unique index if not exists idx_signers_envelope_email_name
-  on public.signers(envelope_id, lower(email), lower(name));
+  on signers(envelope_id, lower(email), lower(name));

@@ -211,21 +211,21 @@ before(async () => {
 });
 
 beforeEach(async () => {
-  await database.query(`truncate public."user" cascade`);
-  await database.query("delete from public.system_audit_events");
-  await database.query("delete from public.app_settings");
-  await database.query("delete from public.rate_limits");
-  await database.query("delete from public.verification");
+  await database.query(`truncate "user" cascade`);
+  await database.query("delete from system_audit_events");
+  await database.query("delete from app_settings");
+  await database.query("delete from rate_limits");
+  await database.query("delete from verification");
   clearRateLimitStoreForTests();
   invalidateSettingsCache();
   await saveSettings({ signupMode: "open" }, database);
 });
 
 after(async () => {
-  await database.query(`truncate public."user" cascade`);
-  await database.query("delete from public.system_audit_events");
-  await database.query("delete from public.app_settings");
-  await database.query("delete from public.rate_limits");
+  await database.query(`truncate "user" cascade`);
+  await database.query("delete from system_audit_events");
+  await database.query("delete from app_settings");
+  await database.query("delete from rate_limits");
   replaceDbPoolForTests(replaced ?? database);
   await database.end();
 });
@@ -678,7 +678,7 @@ test("confirming an authenticator with a leftover challenge cookie is recorded a
     [userId],
   );
   await database.query(`delete from "twoFactor" where "userId" = $1`, [userId]);
-  await database.query("delete from public.system_audit_events");
+  await database.query("delete from system_audit_events");
 
   const session = await signIn("pat@acme.com");
 

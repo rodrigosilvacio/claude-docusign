@@ -27,7 +27,7 @@
 -- * locked_until: set while one function is sending it, so two never send
 --   the same try at once.
 
-create table if not exists public.webhook_endpoints (
+create table if not exists webhook_endpoints (
   id text primary key,
   url text not null check (length(url) between 1 and 2048),
   description text not null default '' check (length(description) <= 200),
@@ -36,14 +36,14 @@ create table if not exists public.webhook_endpoints (
   previous_secret_expires_at bigint,
   events text[] not null,
   enabled boolean not null default true,
-  created_by text references public."user"(id) on delete set null,
+  created_by text references "user"(id) on delete set null,
   created_at bigint not null,
   updated_at bigint not null
 );
 
-create table if not exists public.webhook_deliveries (
+create table if not exists webhook_deliveries (
   id text primary key,
-  endpoint_id text not null references public.webhook_endpoints(id) on delete cascade,
+  endpoint_id text not null references webhook_endpoints(id) on delete cascade,
   event_type text not null,
   envelope_id text,
   audit_event_id text,
@@ -63,13 +63,13 @@ create table if not exists public.webhook_deliveries (
 
 -- What the sender looks for: pending deliveries that are due.
 create index if not exists webhook_deliveries_due_idx
-  on public.webhook_deliveries (next_attempt_at)
+  on webhook_deliveries (next_attempt_at)
   where status = 'pending';
 
 -- The delivery log in Settings, newest first per endpoint.
 create index if not exists webhook_deliveries_endpoint_idx
-  on public.webhook_deliveries (endpoint_id, created_at desc);
+  on webhook_deliveries (endpoint_id, created_at desc);
 
 -- The API's catch-up list, newest first across endpoints.
 create index if not exists webhook_deliveries_created_idx
-  on public.webhook_deliveries (created_at desc, id desc);
+  on webhook_deliveries (created_at desc, id desc);

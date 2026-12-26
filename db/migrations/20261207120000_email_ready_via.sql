@@ -3,5 +3,5 @@
 -- and its login). Null when unknown, which counts as "not tested" for those
 -- drivers and changes nothing for Resend.
 
-alter table public.app_settings
+alter table app_settings
   add column if not exists email_ready_via text;

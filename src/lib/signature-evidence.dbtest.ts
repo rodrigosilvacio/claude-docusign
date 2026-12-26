@@ -34,9 +34,7 @@ before(async () => {
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.query(
     settingsRowExisted
       ? `update app_settings set retention_days = null`
@@ -57,7 +55,7 @@ async function createUser(role: "admin" | "user" = "user") {
 
   createdUsers.push(id);
   await database.query(
-    `insert into public."user" (id, name, email, role) values ($1, $2, $3, $4)`,
+    `insert into "user" (id, name, email, role) values ($1, $2, $3, $4)`,
     [id, `User ${id.slice(0, 4)}`, `${id}@example.test`, role],
   );
 

@@ -28,8 +28,7 @@ export async function startSignInWindowAfresh(
     createHash("sha256").update(`auth:${address}|/sign-in/email`).digest("hex"),
   );
 
-  await database.query(
-    "delete from public.rate_limits where key = any($1::text[])",
-    [keys],
-  );
+  await database.query("delete from rate_limits where key = any($1::text[])", [
+    keys,
+  ]);
 }

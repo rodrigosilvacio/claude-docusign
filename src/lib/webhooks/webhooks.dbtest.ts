@@ -133,9 +133,7 @@ afterEach(async () => {
 after(async () => {
   setWebhookDrainScheduler(null);
   await new Promise<void>((resolve) => server.close(() => resolve()));
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
 
   for (const [name, value] of settingsBefore) {
@@ -156,7 +154,7 @@ async function createAdmin(role = "admin"): Promise<ApiActor> {
   createdUsers.push(userId);
   await database.query(
     `
-      insert into public."user" (id, name, email, role, "emailVerified")
+      insert into "user" (id, name, email, role, "emailVerified")
       values ($1, 'Ops Admin', $2, $3, true)
     `,
     [userId, email, role],

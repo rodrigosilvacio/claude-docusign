@@ -3,5 +3,5 @@
 -- count is refused, so a save still on its way from a page the sender has
 -- left cannot overwrite a newer one made after they came back.
 
-alter table public.envelopes
+alter table envelopes
   add column if not exists fields_revision integer not null default 0;

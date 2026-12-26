@@ -741,8 +741,8 @@ test("a sender sends a PDF and a recipient signs it", async ({
     await database.connect();
 
     try {
-      await database.query(`update public."user" set role = 'user'`);
-      await database.query("delete from public.app_settings");
+      await database.query(`update "user" set role = 'user'`);
+      await database.query("delete from app_settings");
     } finally {
       await database.end();
     }
@@ -836,7 +836,7 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
 
   try {
     const admin = await database.query<{ email: string }>(
-      `select email from public."user" where role = 'admin' limit 1`,
+      `select email from "user" where role = 'admin' limit 1`,
     );
 
     adminEmail = admin.rows[0]?.email ?? "";
@@ -1084,7 +1084,7 @@ test("a signer signs with a qualified signature in their own name, through the s
 
   try {
     const admin = await database.query<{ email: string }>(
-      `select email from public."user" where role = 'admin' limit 1`,
+      `select email from "user" where role = 'admin' limit 1`,
     );
 
     adminEmail = admin.rows[0]?.email ?? "";
@@ -1231,7 +1231,7 @@ test("a signer who declines is told the decline was recorded, not that the link 
 
   try {
     const admin = await database.query<{ email: string }>(
-      `select email from public."user" where role = 'admin' limit 1`,
+      `select email from "user" where role = 'admin' limit 1`,
     );
 
     adminEmail = admin.rows[0]?.email ?? "";
@@ -1353,7 +1353,7 @@ test("a signer who declines is told the decline was recorded, not that the link 
 
     try {
       await db.query(
-        `insert into public."user" (id, name, email, role, "emailVerified") values ($1, 'Mira Member', $2, 'user', true)`,
+        `insert into "user" (id, name, email, role, "emailVerified") values ($1, 'Mira Member', $2, 'user', true)`,
         [memberId, memberEmail],
       );
       await db.query(`update envelopes set user_id = $1 where id = $2`, [
@@ -1510,7 +1510,7 @@ test("a long Text answer keeps the signing page within the window", async ({
 
   try {
     const admin = await database.query<{ email: string }>(
-      `select email from public."user" where role = 'admin' limit 1`,
+      `select email from "user" where role = 'admin' limit 1`,
     );
 
     adminEmail = admin.rows[0]?.email ?? "";
@@ -1637,7 +1637,7 @@ test("with local disk storage a PDF just under 20 MB uploads, and a larger reque
 
   try {
     const admin = await database.query<{ email: string }>(
-      `select email from public."user" where role = 'admin' limit 1`,
+      `select email from "user" where role = 'admin' limit 1`,
     );
 
     adminEmail = admin.rows[0]?.email ?? "";
@@ -1701,7 +1701,7 @@ test("an administrator makes an API key and a webhook, an app sends and download
     adminEmail =
       (
         await database.query<{ email: string }>(
-          `select email from public."user" where role = 'admin' order by "createdAt" limit 1`,
+          `select email from "user" where role = 'admin' order by "createdAt" limit 1`,
         )
       ).rows[0]?.email ?? "";
     // This test's sign-in comes between others, so the two-step test after
@@ -2036,7 +2036,7 @@ test("an app shows the signing page in its own site, only on a site an administr
     adminEmail =
       (
         await database.query<{ email: string }>(
-          `select email from public."user" where role = 'admin' order by "createdAt" limit 1`,
+          `select email from "user" where role = 'admin' order by "createdAt" limit 1`,
         )
       ).rows[0]?.email ?? "";
     // Like the API key test, this one signs in just before the two-step
@@ -2296,17 +2296,17 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
     adminEmail =
       (
         await database.query<{ email: string }>(
-          `select email from public."user" where role = 'admin' order by "createdAt" limit 1`,
+          `select email from "user" where role = 'admin' order by "createdAt" limit 1`,
         )
       ).rows[0]?.email ?? "";
     memberEmail =
       (
         await database.query<{ email: string }>(
           `
-            select u.email from public."user" u
+            select u.email from "user" u
             where u.role = 'user' and u."emailVerified"
               and exists (
-                select 1 from public.account a
+                select 1 from account a
                 where a."userId" = u.id and a.password is not null
               )
             order by u."createdAt" limit 1

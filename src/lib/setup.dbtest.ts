@@ -35,7 +35,7 @@ async function insertUser(email: string, role = "user"): Promise<string> {
   const id = randomUUID();
 
   await database.query(
-    `insert into public."user" (id, name, email, role) values ($1, $2, $3, $4)`,
+    `insert into "user" (id, name, email, role) values ($1, $2, $3, $4)`,
     [id, "Someone", email, role],
   );
 
@@ -44,7 +44,7 @@ async function insertUser(email: string, role = "user"): Promise<string> {
 
 async function countUsers(): Promise<number> {
   const result = await database.query<{ total: number }>(
-    `select count(*)::int as total from public."user"`,
+    `select count(*)::int as total from "user"`,
   );
 
   return result.rows[0]?.total ?? 0;
@@ -59,14 +59,14 @@ before(async () => {
 });
 
 beforeEach(async () => {
-  await database.query(`truncate public."user" cascade`);
-  await database.query("delete from public.app_settings");
+  await database.query(`truncate "user" cascade`);
+  await database.query("delete from app_settings");
   invalidateSettingsCache();
 });
 
 after(async () => {
-  await database.query(`truncate public."user" cascade`);
-  await database.query("delete from public.app_settings");
+  await database.query(`truncate "user" cascade`);
+  await database.query("delete from app_settings");
   await database.end();
 });
 
@@ -279,7 +279,7 @@ test("someone who takes charge of an older install gives it a support address, u
 
   // The same install with nobody in charge again: the address it was
   // given is kept, and is not asked for a second time.
-  await database.query(`update public."user" set role = 'user'`);
+  await database.query(`update "user" set role = 'user'`);
   invalidateSettingsCache();
   await completeSetup(claim, options);
 
@@ -402,7 +402,7 @@ test("a sign-up rule changed a moment ago applies at once", async () => {
   // Changed behind the app's back, as another instance's save would be:
   // nothing here is told to forget what it had read.
   await database.query(
-    "update public.app_settings set signup_mode = 'closed' where id",
+    "update app_settings set signup_mode = 'closed' where id",
   );
 
   assert.equal((await signUp("anyone@anywhere.example")).allowed, false);
@@ -425,7 +425,7 @@ test("a database that is behind this version still applies its sign-up rule", as
   const hidden: string[] = [];
   const hide = async (column: string) => {
     await database.query(
-      `alter table public.app_settings rename column ${column} to ${column}_later`,
+      `alter table app_settings rename column ${column} to ${column}_later`,
     );
     hidden.push(column);
   };
@@ -454,7 +454,7 @@ test("a database that is behind this version still applies its sign-up rule", as
   } finally {
     for (const column of hidden.reverse()) {
       await database.query(
-        `alter table public.app_settings rename column ${column}_later to ${column}`,
+        `alter table app_settings rename column ${column}_later to ${column}`,
       );
     }
   }

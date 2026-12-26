@@ -7,9 +7,9 @@
 -- no personal details are kept, while rows skipped by CSV validation stay
 -- unsaved because the fingerprinted CSV determines them on every run.
 
-alter table public.bulk_send_batch_rows
+alter table bulk_send_batch_rows
   drop constraint if exists bulk_send_batch_rows_status_check;
 
-alter table public.bulk_send_batch_rows
+alter table bulk_send_batch_rows
   add constraint bulk_send_batch_rows_status_check
     check (status in ('processing', 'sent', 'failed', 'skipped'));

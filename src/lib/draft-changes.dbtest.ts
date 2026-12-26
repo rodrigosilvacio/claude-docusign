@@ -58,9 +58,7 @@ before(async () => {
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
 
   for (const [name, value] of settingsBefore) {
@@ -102,7 +100,7 @@ async function createDraft() {
     key: sourcePdfKey,
   });
   await database.query(
-    `insert into public."user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
+    `insert into "user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
     [userId, `${userId}@example.test`],
   );
   await database.query(

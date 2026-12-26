@@ -11,9 +11,9 @@
 -- * last_used_at: written at most once a minute, in seconds.
 -- * expires_at, revoked_at: null until set. A revoked key never works again.
 
-create table if not exists public.api_keys (
+create table if not exists api_keys (
   id text primary key,
-  user_id text not null references public."user"(id) on delete cascade,
+  user_id text not null references "user"(id) on delete cascade,
   name text not null check (length(name) between 1 and 80),
   prefix text not null,
   key_hash text not null unique check (length(key_hash) = 64),
@@ -25,4 +25,4 @@ create table if not exists public.api_keys (
 );
 
 create index if not exists api_keys_user_id_idx
-  on public.api_keys (user_id);
+  on api_keys (user_id);

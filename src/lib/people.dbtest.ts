@@ -28,20 +28,17 @@ before(async () => {
   // The rule under test is about every administrator in the database, so
   // the ones other tests left behind step aside while this file runs.
   const existing = await database.query<{ id: string }>(
-    `update public."user" set role = 'user' where role = 'admin' returning id`,
+    `update "user" set role = 'user' where role = 'admin' returning id`,
   );
 
   administratorsBefore = existing.rows.map((row) => row.id);
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
+  await database.query(`update "user" set role = 'admin' where id = any($1)`, [
+    administratorsBefore,
   ]);
-  await database.query(
-    `update public."user" set role = 'admin' where id = any($1)`,
-    [administratorsBefore],
-  );
   await database.end();
   await rm(storageDir, { force: true, recursive: true });
 });
@@ -55,7 +52,7 @@ async function createUser({
   createdUsers.push(id);
   await database.query(
     `
-      insert into public."user" (id, name, email, role, "emailVerified")
+      insert into "user" (id, name, email, role, "emailVerified")
       values ($1, $2, $3, $4, $5)
     `,
     [id, `Person ${id.slice(0, 4)}`, `${id}@example.test`, role, verified],
@@ -66,7 +63,7 @@ async function createUser({
 
 async function roleOf(userId: string) {
   const result = await database.query<{ role: string }>(
-    `select role from public."user" where id = $1`,
+    `select role from "user" where id = $1`,
     [userId],
   );
 
@@ -74,10 +71,9 @@ async function roleOf(userId: string) {
 }
 
 async function resetRoles() {
-  await database.query(
-    `update public."user" set role = 'user' where id = any($1)`,
-    [createdUsers],
-  );
+  await database.query(`update "user" set role = 'user' where id = any($1)`, [
+    createdUsers,
+  ]);
 }
 
 function storage() {
@@ -129,7 +125,7 @@ async function closeAccount(userId: string) {
 /** Makes this account the one that has been here longest. */
 async function makeLongestStanding(userId: string) {
   await database.query(
-    `update public."user" set "createdAt" = now() - interval '1 day' where id = $1`,
+    `update "user" set "createdAt" = now() - interval '1 day' where id = $1`,
     [userId],
   );
 }
@@ -241,7 +237,7 @@ test("a request already under way does not outlive its administrator's role", as
     // Holds the removal up at the account it is about to change, which is
     // after it has taken its turn among role changes.
     await holder.query("begin");
-    await holder.query(`select 1 from public."user" where id = $1 for update`, [
+    await holder.query(`select 1 from "user" where id = $1 for update`, [
       removed,
     ]);
 
@@ -290,7 +286,7 @@ test("a closed account's records do not go to someone whose role is being taken 
     // A removal that is under way and has not been committed yet, so the
     // hand-over still finds an administrator when it chooses.
     await holder.query("begin");
-    await holder.query(`update public."user" set role = 'user' where id = $1`, [
+    await holder.query(`update "user" set role = 'user' where id = $1`, [
       removed,
     ]);
 
@@ -468,7 +464,7 @@ test("an account past the end of the list can still be found and made an adminis
   // looked for below.
   const crowd = await database.query<{ id: string }>(
     `
-      insert into public."user" (id, name, email, role, "emailVerified")
+      insert into "user" (id, name, email, role, "emailVerified")
       select
         gen_random_uuid()::text,
         'Crowd ' || n,
@@ -488,7 +484,7 @@ test("an account past the end of the list can still be found and made an adminis
   createdUsers.push(last);
   await database.query(
     `
-      insert into public."user" (id, name, email, role, "emailVerified")
+      insert into "user" (id, name, email, role, "emailVerified")
       values ($1, 'Zofia Zzzlast', $2, 'user', true)
     `,
     [last, `Zofia.${last}@Example.test`],

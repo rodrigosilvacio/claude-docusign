@@ -79,13 +79,10 @@ after(async () => {
 
   try {
     // api_idempotency has no foreign key to the key, so its rows go first.
-    await pool.query(
-      `delete from public.api_idempotency where api_key_id = any($1)`,
-      [createdKeys],
-    );
-    await pool.query(`delete from public."user" where id = any($1)`, [
-      createdUsers,
+    await pool.query(`delete from api_idempotency where api_key_id = any($1)`, [
+      createdKeys,
     ]);
+    await pool.query(`delete from "user" where id = any($1)`, [createdUsers]);
   } finally {
     replaceDbPoolForTests(replaced ?? pool);
     await pool.end();
@@ -99,7 +96,7 @@ async function createContext(idempotencyKey: string) {
   createdUsers.push(id);
   await db().query(
     `
-      insert into public."user" (id, name, email, role, "emailVerified")
+      insert into "user" (id, name, email, role, "emailVerified")
       values ($1, $2, $3, 'admin', true)
     `,
     [id, `Person ${id.slice(0, 4)}`, email],
@@ -431,7 +428,7 @@ test(
 
       await db().query(
         `
-          insert into public."user" (id, name, email, role, "emailVerified")
+          insert into "user" (id, name, email, role, "emailVerified")
           values ($1, 'Webhook Retry Admin', $2, 'admin', true)
         `,
         [userId, email],
@@ -468,7 +465,7 @@ test(
 
       await db().query(
         `
-          insert into public.webhook_deliveries (
+          insert into webhook_deliveries (
             id, endpoint_id, event_type, payload, status, attempts,
             next_attempt_at, last_status_code, last_error, created_at, updated_at
           )
@@ -487,7 +484,7 @@ test(
           }>(
             `
               select status, attempts, last_status_code, next_attempt_at
-              from public.webhook_deliveries
+              from webhook_deliveries
               where id = $1
             `,
             [deliveryId],
@@ -517,7 +514,7 @@ test(
 
       // Once due: unauthenticated /me returns 401 without triggering retries.
       await db().query(
-        `update public.webhook_deliveries set next_attempt_at = $2 where id = $1`,
+        `update webhook_deliveries set next_attempt_at = $2 where id = $1`,
         [deliveryId, now - 1],
       );
 
@@ -561,7 +558,7 @@ test(
       assert.deepEqual(hits, [deliveryId]);
     } finally {
       if (endpointId) {
-        await db().query(`delete from public.webhook_endpoints where id = $1`, [
+        await db().query(`delete from webhook_endpoints where id = $1`, [
           endpointId,
         ]);
       }

@@ -2,10 +2,10 @@
 -- A new audit event kind records the old and new values in the hash chain.
 -- Keeps 'copied' (copy to a new draft, the migration before this one) in the list.
 
-alter table public.audit_events
+alter table audit_events
   drop constraint if exists audit_events_event_check;
 
-alter table public.audit_events
+alter table audit_events
   add constraint audit_events_event_check
     check (event in (
       'created',

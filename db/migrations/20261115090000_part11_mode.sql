@@ -13,20 +13,20 @@
 -- * system_audit_events: one hash chain for the changes that are not about a
 --   single envelope (settings, roles, identity checks, locks), 11.10(e).
 
-alter table public.app_settings
+alter table app_settings
   add column if not exists part11_mode boolean not null default false;
 
-alter table public."user"
+alter table "user"
   add column if not exists identity_verified_at bigint,
   add column if not exists identity_verified_by text,
   add column if not exists identity_verification_note text,
   add column if not exists signing_failed_attempts integer not null default 0,
   add column if not exists signing_locked_at bigint;
 
-alter table public.envelopes
+alter table envelopes
   add column if not exists part11 boolean not null default false;
 
-alter table public.signers
+alter table signers
   add column if not exists user_id text,
   add column if not exists signature_meaning text;
 
@@ -35,7 +35,7 @@ begin
   if not exists (
     select 1 from pg_constraint where conname = 'signers_signature_meaning_check'
   ) then
-    alter table public.signers
+    alter table signers
       add constraint signers_signature_meaning_check
         check (
           signature_meaning is null
@@ -45,10 +45,10 @@ begin
 end
 $$;
 
-alter table public.audit_events
+alter table audit_events
   drop constraint if exists audit_events_event_check;
 
-alter table public.audit_events
+alter table audit_events
   add constraint audit_events_event_check
     check (event in (
       'created',
@@ -69,7 +69,7 @@ alter table public.audit_events
       'reauthentication_failed'
     ));
 
-create table if not exists public.system_audit_events (
+create table if not exists system_audit_events (
   id text primary key,
   sequence integer not null unique,
   event text not null,
@@ -85,4 +85,4 @@ create table if not exists public.system_audit_events (
 );
 
 create index if not exists idx_system_audit_events_created_at
-  on public.system_audit_events (created_at desc);
+  on system_audit_events (created_at desc);

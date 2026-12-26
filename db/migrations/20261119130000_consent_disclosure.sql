@@ -6,7 +6,7 @@
 --   Blank lines separate paragraphs, and a paragraph that starts with "## "
 --   has a heading. See electronic-records-disclosure.ts.
 
-alter table public.app_settings
+alter table app_settings
   add column if not exists consent_disclosure text
     check (
       consent_disclosure is null

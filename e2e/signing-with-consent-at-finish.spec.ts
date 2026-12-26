@@ -19,10 +19,9 @@ async function setConsentAtFinish(value: boolean) {
   await database.connect();
 
   try {
-    await database.query(
-      "update public.app_settings set consent_at_finish = $1",
-      [value],
-    );
+    await database.query("update app_settings set consent_at_finish = $1", [
+      value,
+    ]);
   } finally {
     await database.end();
   }

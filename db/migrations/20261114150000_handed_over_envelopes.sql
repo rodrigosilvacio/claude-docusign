@@ -7,5 +7,5 @@
 -- stops being an administrator keeps their own envelopes, and the marked
 -- ones move on to an administrator who stays.
 
-alter table public.envelopes
+alter table envelopes
   add column if not exists handed_over_at bigint;

@@ -11,9 +11,9 @@
 --   roles:  [{ "id": "...", "name": "Client" }, ...] in signing order
 --   fields: placed fields, each with "signerId" naming one of the roles
 
-create table if not exists public.templates (
+create table if not exists templates (
   id text primary key,
-  user_id text not null references public."user"(id) on delete cascade,
+  user_id text not null references "user"(id) on delete cascade,
   name text not null check (length(btrim(name)) between 1 and 160),
   source_pdf_key text not null,
   source_pdf_filename text not null,
@@ -34,4 +34,4 @@ create table if not exists public.templates (
 );
 
 create index if not exists idx_templates_user_created_at
-  on public.templates(user_id, created_at desc, id);
+  on templates(user_id, created_at desc, id);

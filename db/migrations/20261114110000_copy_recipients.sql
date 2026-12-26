@@ -5,19 +5,19 @@
 -- request tools and the retention period. A copy recipient is never part
 -- of the signing order: it stays 'pending' and never holds a signing link.
 
-alter table public.signers
+alter table signers
   add column if not exists role text not null default 'signer';
 
-alter table public.signers
+alter table signers
   drop constraint if exists signers_role_check;
 
-alter table public.signers
+alter table signers
   add constraint signers_role_check check (role in ('signer', 'cc'));
 
-alter table public.signers
+alter table signers
   drop constraint if exists signers_copy_recipient_never_signs;
 
-alter table public.signers
+alter table signers
   add constraint signers_copy_recipient_never_signs
     check (
       role = 'signer'

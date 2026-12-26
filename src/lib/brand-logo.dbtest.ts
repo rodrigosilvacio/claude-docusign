@@ -50,9 +50,7 @@ before(async () => {
 
   // There is one settings row for the whole database. Whatever other tests
   // left in it is put back afterwards.
-  const existing = await database.query(
-    "select * from public.app_settings where id",
-  );
+  const existing = await database.query("select * from app_settings where id");
 
   settingsBefore = existing.rows[0] ?? null;
 });
@@ -61,7 +59,7 @@ after(async () => {
   if (settingsBefore) {
     await database.query(
       `
-        update public.app_settings
+        update app_settings
         set
           brand_color = $1,
           logo_content_type = $2,
@@ -81,7 +79,7 @@ after(async () => {
       ],
     );
   } else {
-    await database.query("delete from public.app_settings where id");
+    await database.query("delete from app_settings where id");
   }
 
   await database.end();
@@ -171,21 +169,17 @@ test("the database itself refuses a color or a logo that is not one", async () =
   await saveSettings({ organizationName: "Logo Test Org" }, database);
 
   await assert.rejects(
-    database.query(
-      "update public.app_settings set brand_color = 'red' where id",
-    ),
+    database.query("update app_settings set brand_color = 'red' where id"),
     /app_settings_brand_color_check/,
   );
   await assert.rejects(
     database.query(
-      "update public.app_settings set logo_data = '\\x00', logo_content_type = 'image/svg+xml', logo_hash = '0123456789abcdef' where id",
+      "update app_settings set logo_data = '\\x00', logo_content_type = 'image/svg+xml', logo_hash = '0123456789abcdef' where id",
     ),
     /app_settings_logo_check/,
   );
   await assert.rejects(
-    database.query(
-      "update public.app_settings set logo_data = '\\x00' where id",
-    ),
+    database.query("update app_settings set logo_data = '\\x00' where id"),
     /app_settings_logo_check/,
   );
 });

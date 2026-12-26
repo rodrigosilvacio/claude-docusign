@@ -8,5 +8,5 @@
 --
 -- Existing templates stay private.
 
-alter table public.templates
+alter table templates
   add column if not exists shared_with_teams boolean not null default false;

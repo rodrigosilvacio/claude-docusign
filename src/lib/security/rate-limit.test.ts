@@ -149,7 +149,7 @@ test("a count within the limit is allowed", async () => {
 test("when the database cannot be used the limit is still enforced, from memory", async (t) => {
   const warn = t.mock.method(console, "warn", () => undefined);
   const { database } = fakeDatabase(
-    () => new Error('relation "public.rate_limits" does not exist'),
+    () => new Error('relation "rate_limits" does not exist'),
   );
   const input = { key: "contact:1.2.3.4", limit: 2, windowMs: MINUTE };
   const decisions = [];

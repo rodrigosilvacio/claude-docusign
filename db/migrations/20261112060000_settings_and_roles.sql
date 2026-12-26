@@ -6,7 +6,7 @@
 -- migration: anyone can create an account, and email addresses come from
 -- environment variables.
 
-create table if not exists public.app_settings (
+create table if not exists app_settings (
   id boolean primary key default true check (id),
   organization_name text,
   sender_address text,
@@ -24,7 +24,7 @@ create table if not exists public.app_settings (
   updated_at bigint not null
 );
 
-alter table public."user"
+alter table "user"
   add column if not exists role text not null default 'user';
 
 do $$
@@ -32,11 +32,11 @@ begin
   if not exists (
     select 1 from pg_constraint where conname = 'user_role_check'
   ) then
-    alter table public."user"
+    alter table "user"
       add constraint user_role_check check (role in ('user', 'admin'));
   end if;
 end
 $$;
 
 create index if not exists user_role_admin_idx
-  on public."user" (role) where role = 'admin';
+  on "user" (role) where role = 'admin';

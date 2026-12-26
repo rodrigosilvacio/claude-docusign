@@ -88,7 +88,7 @@ async function createAccount(role: "admin" | "user"): Promise<Account> {
   createdUsers.push(id);
   await database.query(
     `
-      insert into public."user" (id, name, email, "emailVerified", role)
+      insert into "user" (id, name, email, "emailVerified", role)
       values ($1, $2, $3, true, $4)
     `,
     [id, `Person ${id.slice(0, 6)}`, email, role],
@@ -216,9 +216,7 @@ before(async () => {
 
 after(async () => {
   await database.query(`delete from teams where id = any($1)`, [createdTeams]);
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
   await rm(workDir, { force: true, recursive: true });
 });

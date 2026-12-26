@@ -108,9 +108,9 @@ async function addUser(email: string) {
 }
 
 async function clearTables() {
-  await database.query(`truncate public."user" cascade`);
-  await database.query("delete from public.system_audit_events");
-  await database.query("delete from public.app_settings");
+  await database.query(`truncate "user" cascade`);
+  await database.query("delete from system_audit_events");
+  await database.query("delete from app_settings");
 }
 
 before(async () => {

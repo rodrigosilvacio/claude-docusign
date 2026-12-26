@@ -179,12 +179,12 @@ const TEMPLATE_COLUMNS = `
 
 const TEMPLATE_FROM = `
   FROM templates
-  JOIN public."user" owner ON owner.id = templates.user_id
+  JOIN "user" owner ON owner.id = templates.user_id
 `;
 
 /** SQL that is true when the account `viewer` (such as "$1") is an administrator. */
 function isAdminCondition(viewer: string): string {
-  return `EXISTS (SELECT 1 FROM public."user" viewer WHERE viewer.id = ${viewer} AND viewer.role = 'admin')`;
+  return `EXISTS (SELECT 1 FROM "user" viewer WHERE viewer.id = ${viewer} AND viewer.role = 'admin')`;
 }
 
 /**

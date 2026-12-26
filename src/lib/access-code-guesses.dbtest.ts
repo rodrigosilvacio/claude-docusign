@@ -29,9 +29,7 @@ before(async () => {
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
 });
 
@@ -47,7 +45,7 @@ async function createEnvelopeWithAccessCode(code: string) {
 
   createdUsers.push(userId);
   await database.query(
-    `insert into public."user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
+    `insert into "user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
     [userId, `${userId}@example.test`],
   );
   await database.query(
@@ -142,7 +140,7 @@ test("guesses sent at the same moment cannot pass the last try together, and rig
   });
   const pool = afterStatement(
     database,
-    (text) => arrived < together && text.includes("public.rate_limits"),
+    (text) => arrived < together && text.includes("rate_limits"),
     async () => {
       arrived += 1;
 
@@ -188,8 +186,7 @@ test("right codes sent at the same moment are both taken back off the count", as
   });
   const pool = afterStatement(
     database,
-    (text) =>
-      arrived < together && text.includes("insert into public.rate_limits"),
+    (text) => arrived < together && text.includes("insert into rate_limits"),
     async () => {
       arrived += 1;
 

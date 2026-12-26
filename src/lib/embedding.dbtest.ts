@@ -97,9 +97,7 @@ afterEach(async () => {
 
 after(async () => {
   setWebhookDrainScheduler(null);
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
 
   for (const [name, value] of settingsBefore) {
@@ -120,7 +118,7 @@ async function createAdmin(): Promise<ApiActor> {
   createdUsers.push(userId);
   await database.query(
     `
-      insert into public."user" (id, name, email, role, "emailVerified")
+      insert into "user" (id, name, email, role, "emailVerified")
       values ($1, 'Ops Admin', $2, 'admin', true)
     `,
     [userId, email],
@@ -259,7 +257,7 @@ test("only an administrator lists sites, and only exact https origins", async ()
     [ORIGIN],
   );
 
-  await database.query(`update public."user" set role = 'user' where id = $1`, [
+  await database.query(`update "user" set role = 'user' where id = $1`, [
     admin.userId,
   ]);
   await assert.rejects(

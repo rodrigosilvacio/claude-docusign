@@ -6,5 +6,5 @@
 --   Part 11 envelopes and certificate signatures still ask first. Either
 --   way the signature is refused until the agreement is recorded.
 
-alter table public.app_settings
+alter table app_settings
   add column if not exists consent_at_finish boolean not null default false;

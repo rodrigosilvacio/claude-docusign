@@ -11,10 +11,10 @@
 -- pooled connections, and a request that dies leaves a claim that goes
 -- stale instead of one that is held forever.
 
-create table if not exists public.bulk_send_batches (
+create table if not exists bulk_send_batches (
   id text primary key,
-  user_id text not null references public."user"(id) on delete cascade,
-  template_id text not null references public.templates(id) on delete cascade,
+  user_id text not null references "user"(id) on delete cascade,
+  template_id text not null references templates(id) on delete cascade,
   batch_key text not null,
   request_fingerprint text not null,
   claim_token text,
@@ -23,16 +23,16 @@ create table if not exists public.bulk_send_batches (
   constraint bulk_send_batches_user_key unique (user_id, batch_key)
 );
 
-create table if not exists public.bulk_send_batch_rows (
-  batch_id text not null references public.bulk_send_batches(id) on delete cascade,
+create table if not exists bulk_send_batch_rows (
+  batch_id text not null references bulk_send_batches(id) on delete cascade,
   row_number integer not null,
   status text not null
     check (status in ('processing', 'sent', 'failed')),
-  envelope_id text references public.envelopes(id) on delete set null,
+  envelope_id text references envelopes(id) on delete set null,
   reason text,
   primary key (batch_id, row_number)
 );
 
 create index if not exists idx_bulk_send_batch_rows_envelope_id
-  on public.bulk_send_batch_rows(envelope_id)
+  on bulk_send_batch_rows(envelope_id)
   where envelope_id is not null;

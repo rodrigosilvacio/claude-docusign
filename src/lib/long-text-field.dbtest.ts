@@ -33,9 +33,7 @@ before(async () => {
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
 });
 
@@ -78,7 +76,7 @@ test("an answer too long for its box is refused, one that wraps to fit is taken"
 
   createdUsers.push(userId);
   await database.query(
-    `insert into public."user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
+    `insert into "user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
     [userId, `${userId}@example.test`],
   );
   await database.query(
@@ -227,7 +225,7 @@ test("a dropdown choice wider than its box is taken, since the signer cannot sho
 
   createdUsers.push(userId);
   await database.query(
-    `insert into public."user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
+    `insert into "user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
     [userId, `${userId}@example.test`],
   );
   await database.query(

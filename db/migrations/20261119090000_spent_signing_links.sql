@@ -5,9 +5,9 @@
 -- new link the sender cannot send. Cleared when an envelope goes back to
 -- draft or is sent again, so a link from before then reads as expired.
 
-alter table public.signers
+alter table signers
   add column if not exists spent_signing_token_hash text;
 
 create index if not exists idx_signers_spent_signing_token_hash
-  on public.signers(spent_signing_token_hash)
+  on signers(spent_signing_token_hash)
   where spent_signing_token_hash is not null;

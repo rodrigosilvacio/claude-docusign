@@ -39,21 +39,19 @@ export async function signInAsAdministrator(page: Page): Promise<string> {
 
   try {
     const admin = await database.query<{ email: string; id: string }>(
-      `select id, email from public."user" where role = 'admin' order by "createdAt" limit 1`,
+      `select id, email from "user" where role = 'admin' order by "createdAt" limit 1`,
     );
 
     adminEmail = admin.rows[0]?.email ?? "";
 
     await database.query(
-      `update public."user" set "twoFactorEnabled" = false where id = $1`,
+      `update "user" set "twoFactorEnabled" = false where id = $1`,
       [admin.rows[0]?.id],
     );
-    await database.query(`delete from public."twoFactor" where "userId" = $1`, [
+    await database.query(`delete from "twoFactor" where "userId" = $1`, [
       admin.rows[0]?.id,
     ]);
-    await database.query(
-      `update public.app_settings set require_two_factor = false`,
-    );
+    await database.query(`update app_settings set require_two_factor = false`);
     // These tests each sign in, one after another, and quick ones can fit
     // four sign-ins into Better Auth's ten-second window.
     await startSignInWindowAfresh(database);

@@ -80,7 +80,7 @@ export async function saveSignature(
 
   await database.query(
     `
-      insert into public.saved_signatures (user_id, image, updated_at)
+      insert into saved_signatures (user_id, image, updated_at)
       values ($1, $2, $3)
       on conflict (user_id) do update set
         image = excluded.image,
@@ -94,10 +94,9 @@ export async function removeSignature(
   userId: string,
   database: DbExecutor = getDb(),
 ): Promise<void> {
-  await database.query(
-    `delete from public.saved_signatures where user_id = $1`,
-    [userId],
-  );
+  await database.query(`delete from saved_signatures where user_id = $1`, [
+    userId,
+  ]);
 }
 
 /** The account's saved signature as a data URL, or null when it has none. */
@@ -107,7 +106,7 @@ export async function readSignature(
 ): Promise<string | null> {
   const row = await queryOne<{ image: Buffer }>(
     database,
-    `select image from public.saved_signatures where user_id = $1`,
+    `select image from saved_signatures where user_id = $1`,
     [userId],
   );
 

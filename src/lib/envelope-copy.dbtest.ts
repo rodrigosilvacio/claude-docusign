@@ -67,9 +67,7 @@ before(async () => {
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
   await rm(storageDir, { force: true, recursive: true });
 });
@@ -83,7 +81,7 @@ async function createUser(): Promise<string> {
 
   createdUsers.push(userId);
   await database.query(
-    `insert into public."user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
+    `insert into "user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
     [userId, `${userId}@example.test`],
   );
 

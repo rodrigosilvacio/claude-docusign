@@ -25,12 +25,12 @@ before(async () => {
 });
 
 beforeEach(async () => {
-  await database.query("delete from public.app_settings");
+  await database.query("delete from app_settings");
   invalidateSettingsCache();
 });
 
 after(async () => {
-  await database.query("delete from public.app_settings");
+  await database.query("delete from app_settings");
   invalidateSettingsCache();
 
   if (replaced) {

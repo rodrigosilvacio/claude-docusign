@@ -13,14 +13,14 @@
 --   same answer instead of creating or sending a second envelope. A row
 --   with no response yet is a request still being worked on.
 
-alter table public.envelopes
+alter table envelopes
   add column if not exists api_key_id text,
   add column if not exists api_metadata jsonb;
 
-alter table public.signers
+alter table signers
   add column if not exists api_ref text;
 
-create table if not exists public.api_idempotency (
+create table if not exists api_idempotency (
   api_key_id text not null,
   idempotency_key text not null check (length(idempotency_key) between 1 and 255),
   request_hash text not null check (length(request_hash) = 64),
@@ -31,4 +31,4 @@ create table if not exists public.api_idempotency (
 );
 
 create index if not exists api_idempotency_created_at_idx
-  on public.api_idempotency (created_at);
+  on api_idempotency (created_at);

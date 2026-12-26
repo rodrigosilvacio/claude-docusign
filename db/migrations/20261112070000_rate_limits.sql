@@ -5,7 +5,7 @@
 -- ends. Kept in Postgres because a deployment on Vercel runs as many
 -- short-lived instances that share nothing else.
 
-create table if not exists public.rate_limits (
+create table if not exists rate_limits (
   key text primary key,
   count integer not null,
   expires_at bigint not null
@@ -13,4 +13,4 @@ create table if not exists public.rate_limits (
 
 -- For clearing out windows that have ended.
 create index if not exists rate_limits_expires_at_idx
-  on public.rate_limits (expires_at);
+  on rate_limits (expires_at);

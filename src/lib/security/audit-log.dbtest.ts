@@ -17,11 +17,11 @@ before(async () => {
 });
 
 beforeEach(async () => {
-  await database.query("delete from public.system_audit_events");
+  await database.query("delete from system_audit_events");
 });
 
 after(async () => {
-  await database.query("delete from public.system_audit_events");
+  await database.query("delete from system_audit_events");
   await database.end();
 });
 

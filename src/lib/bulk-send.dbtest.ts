@@ -88,9 +88,7 @@ before(async () => {
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
 
   for (const [name, value] of settingsBefore) {
@@ -109,7 +107,7 @@ async function createUser(): Promise<string> {
 
   createdUsers.push(userId);
   await database.query(
-    `insert into public."user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
+    `insert into "user" (id, name, email, role) values ($1, 'Sam Sender', $2, 'user')`,
     [userId, `${userId}@example.test`],
   );
 
@@ -649,7 +647,7 @@ test("retrying a confirmed Part 11 batch keeps a skipped row skipped after the s
   createdUsers.push(readyUserId);
   await database.query(
     `
-      insert into public."user" (
+      insert into "user" (
         id, name, email, role, "emailVerified", identity_verified_at, signing_locked_at,
         identity_verified_name, identity_verified_email
       ) values ($1, 'Ann Ready', $2, 'user', true, 1, null, 'Ann Ready', $2)
@@ -714,7 +712,7 @@ test("retrying a confirmed Part 11 batch keeps a skipped row skipped after the s
     createdUsers.push(skippedUserId);
     await database.query(
       `
-        insert into public."user" (
+        insert into "user" (
           id, name, email, role, "emailVerified", identity_verified_at, signing_locked_at,
           identity_verified_name, identity_verified_email
         ) values ($1, 'Ada Later', $2, 'user', true, 1, null, 'Ada Later', $2)
@@ -767,7 +765,7 @@ test("a Part 11 row goes out only in the confirmed person's name, and is signed 
   createdUsers.push(accountId);
   await database.query(
     `
-      insert into public."user" (
+      insert into "user" (
         id, name, email, role, "emailVerified", identity_verified_at, signing_locked_at,
         identity_verified_name, identity_verified_email
       ) values ($1, 'Alice Account Holder', $2, 'user', true, 1, null, 'Alice Account Holder', $2)
@@ -860,7 +858,7 @@ test("Part 11 mode skips a row whose two signers share an email address, on prev
   createdUsers.push(accountId);
   await database.query(
     `
-      insert into public."user" (
+      insert into "user" (
         id, name, email, role, "emailVerified", identity_verified_at, signing_locked_at,
         identity_verified_name, identity_verified_email
       ) values ($1, 'Alex Lee', $2, 'user', true, 1, null, 'Alex Lee', $2)

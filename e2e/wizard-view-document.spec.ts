@@ -33,7 +33,7 @@ async function countOriginalViews(envelopeId: string): Promise<number> {
     const result = await database.query<{ count: string }>(
       `
         select count(*) as count
-        from public.system_audit_events
+        from system_audit_events
         where event = 'envelope_file_downloaded'
           and metadata->>'envelopeId' = $1
           and metadata->>'file' = 'original'
@@ -161,7 +161,7 @@ test("a sender opens the document while it is out for signature, and after voidi
     try {
       await database.query(
         `
-          insert into public."user" (id, name, email, "emailVerified")
+          insert into "user" (id, name, email, "emailVerified")
           values ($1, 'Morgan Member', $2, true)
           on conflict (id) do nothing
         `,

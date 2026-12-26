@@ -55,9 +55,7 @@ before(async () => {
 
 after(async () => {
   await database.query(`delete from teams where id = any($1)`, [createdTeams]);
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
   await rm(storageDir, { force: true, recursive: true });
 });
@@ -67,7 +65,7 @@ async function createUser(role: "admin" | "user" = "user"): Promise<string> {
 
   createdUsers.push(userId);
   await database.query(
-    `insert into public."user" (id, name, email, role) values ($1, 'Sam Sender', $2, $3)`,
+    `insert into "user" (id, name, email, role) values ($1, 'Sam Sender', $2, $3)`,
     [userId, `${userId}@example.test`, role],
   );
 
@@ -330,7 +328,7 @@ test("closing the account hands shared templates to an administrator and removes
   const remaining = await database.query<{ id: string; role: string }>(
     `
       select t.id, u.role
-      from templates t join public."user" u on u.id = t.user_id
+      from templates t join "user" u on u.id = t.user_id
       where t.id = any($1)
     `,
     [[shared.id, priv.id]],

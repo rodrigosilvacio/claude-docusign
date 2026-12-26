@@ -8,23 +8,23 @@
 -- whenever the logo does. The color is stored as the administrator chose
 -- it; the shades the pages use are worked out from it when a page is built.
 
-alter table public.app_settings
+alter table app_settings
   add column if not exists brand_color text,
   add column if not exists logo_content_type text,
   add column if not exists logo_data bytea,
   add column if not exists logo_hash text;
 
-alter table public.app_settings
+alter table app_settings
   drop constraint if exists app_settings_brand_color_check;
 
-alter table public.app_settings
+alter table app_settings
   add constraint app_settings_brand_color_check
     check (brand_color is null or brand_color ~ '^#[0-9a-f]{6}$');
 
-alter table public.app_settings
+alter table app_settings
   drop constraint if exists app_settings_logo_check;
 
-alter table public.app_settings
+alter table app_settings
   add constraint app_settings_logo_check
     check (
       (

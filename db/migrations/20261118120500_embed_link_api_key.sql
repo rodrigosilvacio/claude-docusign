@@ -4,6 +4,6 @@
 -- rotated since, or a draft made in the dashboard and sent through the
 -- API).
 
-alter table public.signers
+alter table signers
   add column if not exists embed_api_key_id text
-    references public.api_keys(id) on delete set null;
+    references api_keys(id) on delete set null;

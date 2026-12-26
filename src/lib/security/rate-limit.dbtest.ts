@@ -28,10 +28,9 @@ before(async () => {
 });
 
 after(async () => {
-  await database.query(
-    "delete from public.rate_limits where expires_at >= $1",
-    [START],
-  );
+  await database.query("delete from rate_limits where expires_at >= $1", [
+    START,
+  ]);
   await database.end();
 });
 
@@ -97,7 +96,7 @@ test("only a hash of the key is stored", async () => {
   );
 
   const stored = await database.query<{ key: string }>(
-    "select key from public.rate_limits where key = any($1)",
+    "select key from rate_limits where key = any($1)",
     [[key, hash(key)]],
   );
 
@@ -121,7 +120,7 @@ test("requests that arrive together are each counted once", async () => {
   assert.equal(decisions.filter((decision) => decision.allowed).length, 5);
 
   const stored = await database.query<{ count: number }>(
-    "select count from public.rate_limits where key = $1",
+    "select count from rate_limits where key = $1",
     [hash(key)],
   );
 
@@ -163,7 +162,7 @@ test("finished windows are cleared and live ones are kept", async () => {
   // The first window ends exactly now; the second has a millisecond left.
   const removed = await deleteExpiredRateLimits(database, START + MINUTE);
   const remaining = await database.query<{ key: string }>(
-    "select key from public.rate_limits where key = any($1)",
+    "select key from rate_limits where key = any($1)",
     [[hash(ended), hash(live)]],
   );
 

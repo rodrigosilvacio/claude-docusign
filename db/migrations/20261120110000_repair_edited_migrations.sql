@@ -9,7 +9,7 @@
 -- new migration, like this one.
 
 -- 20261118110000_scheduled_envelope_deletions.sql
-alter table public.scheduled_envelope_deletions
+alter table scheduled_envelope_deletions
   add column if not exists sender_notified_at bigint,
   add column if not exists cancelled_at bigint,
   add column if not exists cancelled_by_user_id text,
@@ -18,15 +18,15 @@ alter table public.scheduled_envelope_deletions
   add column if not exists last_attempt_at bigint;
 
 -- 20261118100000_pending_file_deletions.sql
-alter table public.pending_file_deletions
+alter table pending_file_deletions
   add column if not exists last_tried_at bigint;
 
-drop index if exists public.pending_file_deletions_queued_at_idx;
+drop index if exists pending_file_deletions_queued_at_idx;
 
 create index if not exists pending_file_deletions_order_idx
-  on public.pending_file_deletions (last_tried_at nulls first, queued_at);
+  on pending_file_deletions (last_tried_at nulls first, queued_at);
 
 -- 20261118090000_bulk_send_batches.sql
-alter table public.bulk_send_batches
+alter table bulk_send_batches
   add column if not exists claim_token text,
   add column if not exists claimed_at bigint;

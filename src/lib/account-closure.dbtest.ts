@@ -29,7 +29,7 @@ before(async () => {
   // The rule under test is about every administrator in the database, so
   // the ones other tests left behind step aside while this file runs.
   const existing = await database.query<{ id: string }>(
-    `update public."user" set role = 'user' where role = 'admin' returning id`,
+    `update "user" set role = 'user' where role = 'admin' returning id`,
   );
 
   administratorsBefore = existing.rows.map((row) => row.id);
@@ -40,13 +40,10 @@ after(async () => {
     `delete from account_closure_requests where user_id = any($1)`,
     [createdUsers],
   );
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
+  await database.query(`update "user" set role = 'admin' where id = any($1)`, [
+    administratorsBefore,
   ]);
-  await database.query(
-    `update public."user" set role = 'admin' where id = any($1)`,
-    [administratorsBefore],
-  );
   await database.end();
 });
 
@@ -56,7 +53,7 @@ async function createUser(role: "admin" | "user" = "admin") {
   createdUsers.push(id);
   await database.query(
     `
-      insert into public."user" (id, name, email, role, "emailVerified")
+      insert into "user" (id, name, email, role, "emailVerified")
       values ($1, $2, $3, $4, true)
     `,
     [id, `Person ${id.slice(0, 4)}`, `${id}@example.test`, role],
@@ -70,10 +67,9 @@ async function resetRoles() {
     `delete from account_closure_requests where user_id = any($1)`,
     [createdUsers],
   );
-  await database.query(
-    `update public."user" set role = 'user' where id = any($1)`,
-    [createdUsers],
-  );
+  await database.query(`update "user" set role = 'user' where id = any($1)`, [
+    createdUsers,
+  ]);
 }
 
 async function isQueued(userId: string) {

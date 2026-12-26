@@ -12,7 +12,7 @@
 --   signer submitted, the signing link and the provider's working state are
 --   kept encrypted (secret_data), and only until the signer is back.
 
-alter table public.envelopes
+alter table envelopes
   add column if not exists signature_level text not null default 'simple',
   add column if not exists signature_provider text,
   add column if not exists revision_key text,
@@ -23,7 +23,7 @@ begin
   if not exists (
     select 1 from pg_constraint where conname = 'envelopes_signature_level_check'
   ) then
-    alter table public.envelopes
+    alter table envelopes
       add constraint envelopes_signature_level_check
         check (
           signature_level in ('simple', 'advanced', 'qualified')
@@ -33,10 +33,10 @@ begin
 end
 $$;
 
-create table if not exists public.provider_signing_sessions (
+create table if not exists provider_signing_sessions (
   id text primary key,
-  envelope_id text not null references public.envelopes (id) on delete cascade,
-  signer_id text not null references public.signers (id) on delete cascade,
+  envelope_id text not null references envelopes (id) on delete cascade,
+  signer_id text not null references signers (id) on delete cascade,
   provider text not null,
   level text not null check (level in ('advanced', 'qualified')),
   -- pending: at the provider; signing: back with a signature, being saved.
@@ -56,7 +56,7 @@ create table if not exists public.provider_signing_sessions (
 );
 
 create index if not exists idx_provider_signing_sessions_signer
-  on public.provider_signing_sessions (signer_id, state);
+  on provider_signing_sessions (signer_id, state);
 
 create index if not exists idx_provider_signing_sessions_envelope
-  on public.provider_signing_sessions (envelope_id);
+  on provider_signing_sessions (envelope_id);

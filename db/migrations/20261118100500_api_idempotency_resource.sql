@@ -4,5 +4,5 @@
 -- Idempotency-Key answers with that envelope instead of making and sending
 -- a second one.
 
-alter table public.api_idempotency
+alter table api_idempotency
   add column if not exists resource_id text;

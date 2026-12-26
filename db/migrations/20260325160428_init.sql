@@ -1,4 +1,4 @@
-create table if not exists public."user" (
+create table if not exists "user" (
   id text primary key,
   name text not null,
   email text not null unique,
@@ -8,7 +8,7 @@ create table if not exists public."user" (
   "updatedAt" timestamptz not null default current_timestamp
 );
 
-create table if not exists public.session (
+create table if not exists session (
   id text primary key,
   "expiresAt" timestamptz not null,
   token text not null unique,
@@ -16,14 +16,14 @@ create table if not exists public.session (
   "updatedAt" timestamptz not null default current_timestamp,
   "ipAddress" text,
   "userAgent" text,
-  "userId" text not null references public."user"(id) on delete cascade
+  "userId" text not null references "user"(id) on delete cascade
 );
 
-create table if not exists public.account (
+create table if not exists account (
   id text primary key,
   "accountId" text not null,
   "providerId" text not null,
-  "userId" text not null references public."user"(id) on delete cascade,
+  "userId" text not null references "user"(id) on delete cascade,
   "accessToken" text,
   "refreshToken" text,
   "idToken" text,
@@ -35,7 +35,7 @@ create table if not exists public.account (
   "updatedAt" timestamptz not null default current_timestamp
 );
 
-create table if not exists public.verification (
+create table if not exists verification (
   id text primary key,
   identifier text not null,
   value text not null,
@@ -44,9 +44,9 @@ create table if not exists public.verification (
   "updatedAt" timestamptz not null default current_timestamp
 );
 
-create table if not exists public.envelopes (
+create table if not exists envelopes (
   id text primary key,
-  user_id text not null references public."user"(id) on delete cascade,
+  user_id text not null references "user"(id) on delete cascade,
   title text not null,
   status text not null default 'draft'
     check (status in ('draft', 'sent', 'completed', 'declined', 'voided')),
@@ -65,18 +65,18 @@ create table if not exists public.envelopes (
   updated_at bigint not null default (extract(epoch from now())::bigint)
 );
 
-create table if not exists public.envelope_pages (
+create table if not exists envelope_pages (
   id text primary key,
-  envelope_id text not null references public.envelopes(id) on delete cascade,
+  envelope_id text not null references envelopes(id) on delete cascade,
   page_number integer not null check (page_number > 0),
   width_pt real not null check (width_pt > 0),
   height_pt real not null check (height_pt > 0),
   unique (envelope_id, page_number)
 );
 
-create table if not exists public.signers (
+create table if not exists signers (
   id text primary key,
-  envelope_id text not null references public.envelopes(id) on delete cascade,
+  envelope_id text not null references envelopes(id) on delete cascade,
   name text not null,
   email text not null,
   sign_order integer not null check (sign_order > 0),
@@ -96,7 +96,7 @@ create table if not exists public.signers (
   constraint signers_envelope_order_unique unique (envelope_id, sign_order)
 );
 
-create table if not exists public.recipient_download_tokens (
+create table if not exists recipient_download_tokens (
   token_hash text primary key check (length(token_hash) = 64),
   envelope_id text not null,
   signer_id text not null,
@@ -105,16 +105,16 @@ create table if not exists public.recipient_download_tokens (
   created_at bigint not null default (extract(epoch from now())::bigint),
   constraint recipient_download_tokens_signer_envelope_fk
     foreign key (signer_id, envelope_id)
-    references public.signers(id, envelope_id)
+    references signers(id, envelope_id)
     on delete cascade,
   constraint recipient_download_tokens_signer_file_unique
     unique (envelope_id, signer_id, file_type),
   check (expires_at >= created_at)
 );
 
-create table if not exists public.fields (
+create table if not exists fields (
   id text primary key,
-  envelope_id text not null references public.envelopes(id) on delete cascade,
+  envelope_id text not null references envelopes(id) on delete cascade,
   signer_id text not null,
   type text not null
     check (type in ('signature', 'initials', 'date', 'text', 'checkbox')),
@@ -137,13 +137,13 @@ create table if not exists public.fields (
   check (y + height <= 1.000001),
   constraint fields_signer_envelope_fk
     foreign key (signer_id, envelope_id)
-    references public.signers(id, envelope_id)
+    references signers(id, envelope_id)
     on delete cascade
 );
 
-create table if not exists public.audit_events (
+create table if not exists audit_events (
   id text primary key,
-  envelope_id text not null references public.envelopes(id) on delete cascade,
+  envelope_id text not null references envelopes(id) on delete cascade,
   event text not null
     check (event in (
       'created',
@@ -164,8 +164,8 @@ create table if not exists public.audit_events (
   created_at bigint not null default (extract(epoch from now())::bigint)
 );
 
-create table if not exists public.account_closure_requests (
-  user_id text primary key references public."user"(id) on delete cascade,
+create table if not exists account_closure_requests (
+  user_id text primary key references "user"(id) on delete cascade,
   requested_at bigint not null,
   export_expires_at bigint not null,
   purge_after_at bigint not null,
@@ -175,51 +175,51 @@ create table if not exists public.account_closure_requests (
 );
 
 create index if not exists account_userid_idx
-  on public.account ("userId");
+  on account ("userId");
 
 create index if not exists session_userid_idx
-  on public.session ("userId");
+  on session ("userId");
 
 create index if not exists verification_identifier_idx
-  on public.verification (identifier);
+  on verification (identifier);
 
 create index if not exists idx_envelopes_user_created_at
-  on public.envelopes(user_id, created_at desc);
+  on envelopes(user_id, created_at desc);
 
 create index if not exists idx_envelopes_user_status
-  on public.envelopes(user_id, status, created_at desc);
+  on envelopes(user_id, status, created_at desc);
 
 create unique index if not exists idx_signers_envelope_email
-  on public.signers(envelope_id, lower(email));
+  on signers(envelope_id, lower(email));
 
 create index if not exists idx_signers_envelope_status
-  on public.signers(envelope_id, status);
+  on signers(envelope_id, status);
 
 create unique index if not exists idx_signers_signing_token_hash
-  on public.signers(signing_token_hash)
+  on signers(signing_token_hash)
   where signing_token_hash is not null;
 
 create unique index if not exists idx_signers_single_notified
-  on public.signers(envelope_id)
+  on signers(envelope_id)
   where status = 'notified';
 
 create index if not exists idx_recipient_download_tokens_expires_at
-  on public.recipient_download_tokens(expires_at);
+  on recipient_download_tokens(expires_at);
 
 create index if not exists idx_fields_signer_envelope
-  on public.fields(signer_id, envelope_id);
+  on fields(signer_id, envelope_id);
 
 create index if not exists idx_fields_envelope_page
-  on public.fields(envelope_id, page, created_at, id);
+  on fields(envelope_id, page, created_at, id);
 
 create index if not exists idx_audit_events_envelope_event
-  on public.audit_events(envelope_id, event);
+  on audit_events(envelope_id, event);
 
 create index if not exists idx_audit_events_envelope_created_at
-  on public.audit_events(envelope_id, created_at, id);
+  on audit_events(envelope_id, created_at, id);
 
 create index if not exists idx_audit_events_envelope_event_signer_id
-  on public.audit_events(envelope_id, event, ((metadata->>'signerId')));
+  on audit_events(envelope_id, event, ((metadata->>'signerId')));
 
 create index if not exists idx_account_closure_requests_purge_after
-  on public.account_closure_requests(purge_after_at, requested_at);
+  on account_closure_requests(purge_after_at, requested_at);

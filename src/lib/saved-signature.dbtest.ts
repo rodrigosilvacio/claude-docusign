@@ -22,13 +22,13 @@ const userId = randomUUID();
 before(async () => {
   database = await openTestDatabase();
   await database.query(
-    `insert into public."user" (id, name, email, "emailVerified") values ($1, 'Ana', $2, true)`,
+    `insert into "user" (id, name, email, "emailVerified") values ($1, 'Ana', $2, true)`,
     [userId, `${userId}@example.test`],
   );
 });
 
 after(async () => {
-  await database.query(`delete from public."user" where id = $1`, [userId]);
+  await database.query(`delete from "user" where id = $1`, [userId]);
   await database.end();
 });
 
@@ -40,7 +40,7 @@ test("a saved signature is read back, replaced and removed by account", async ()
 
   await saveSignature(userId, ` ${PNG}\n`, database, 2);
   const rows = await database.query(
-    `select updated_at from public.saved_signatures where user_id = $1`,
+    `select updated_at from saved_signatures where user_id = $1`,
     [userId],
   );
   assert.deepEqual(rows.rows, [{ updated_at: 2 }]);
@@ -51,6 +51,6 @@ test("a saved signature is read back, replaced and removed by account", async ()
 
 test("a saved signature goes with its account", async () => {
   await saveSignature(userId, PNG, database, 3);
-  await database.query(`delete from public."user" where id = $1`, [userId]);
+  await database.query(`delete from "user" where id = $1`, [userId]);
   assert.equal(await readSignature(userId, database), null);
 });

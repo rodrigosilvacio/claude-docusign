@@ -4,7 +4,7 @@
 -- not be deleted then (storage was down, the request stopped) stays named
 -- here, and the daily cleanup tries it again until it is gone.
 
-create table if not exists public.pending_file_deletions (
+create table if not exists pending_file_deletions (
   storage_key text primary key,
   envelope_id text not null,
   queued_at bigint not null,
@@ -15,4 +15,4 @@ create table if not exists public.pending_file_deletions (
 );
 
 create index if not exists pending_file_deletions_order_idx
-  on public.pending_file_deletions (last_tried_at nulls first, queued_at);
+  on pending_file_deletions (last_tried_at nulls first, queued_at);

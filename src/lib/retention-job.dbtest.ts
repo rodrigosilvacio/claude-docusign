@@ -61,7 +61,7 @@ async function createUser() {
   createdUsers.push(id);
   await database.query(
     `
-      insert into public."user" (id, name, email, role, "emailVerified")
+      insert into "user" (id, name, email, role, "emailVerified")
       values ($1, $2, $3, 'user', true)
     `,
     [id, `Person ${id.slice(0, 4)}`, `${id}@example.test`],
@@ -157,9 +157,7 @@ async function quietly<T>(work: () => Promise<T>): Promise<T> {
 }
 
 async function clearRation() {
-  await database.query("delete from public.rate_limits where key = $1", [
-    RATION_KEY,
-  ]);
+  await database.query("delete from rate_limits where key = $1", [RATION_KEY]);
 }
 
 before(async () => {
@@ -176,9 +174,7 @@ after(async () => {
     `delete from pending_file_deletions where storage_key = any($1)`,
     [createdPendingKeys],
   );
-  await database.query(`delete from public."user" where id = any($1)`, [
-    createdUsers,
-  ]);
+  await database.query(`delete from "user" where id = any($1)`, [createdUsers]);
   await database.end();
   await rm(storageDir, { force: true, recursive: true });
 });
@@ -215,7 +211,7 @@ test("a caller with the secret is not rationed, and gets the summary", async () 
 
 test("a run clears finished rate limit windows", async () => {
   await database.query(
-    `insert into public.rate_limits (key, count, expires_at)
+    `insert into rate_limits (key, count, expires_at)
      values ('dbtest-finished-window', 3, 1)
      on conflict (key) do nothing`,
   );
@@ -223,7 +219,7 @@ test("a run clears finished rate limit windows", async () => {
   assert.equal((await run("authorized")).status, "ran");
 
   const leftover = await database.query(
-    "select 1 from public.rate_limits where key = 'dbtest-finished-window'",
+    "select 1 from rate_limits where key = 'dbtest-finished-window'",
   );
 
   assert.equal(leftover.rowCount, 0);
@@ -310,11 +306,8 @@ test("a closed-account purge whose files cannot be deleted reports failure and r
   }
 
   assert.equal(
-    (
-      await database.query(`select 1 from public."user" where id = $1`, [
-        userId,
-      ])
-    ).rowCount,
+    (await database.query(`select 1 from "user" where id = $1`, [userId]))
+      .rowCount,
     0,
   );
   assert.deepEqual((await pendingRowsForKeys(keys)).sort(), [...keys].sort());
